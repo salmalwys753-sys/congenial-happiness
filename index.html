@@ -3,258 +3,162 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>أخبار اليوم | مصدرك الأول للأخبار</title>
+    <title>أخبار اليوم | تغطية مباشرة</title>
     <style>
-        :root {
-            --primary-color: #c0392b;
-            --dark-color: #1a1a1a;
-            --light-bg: #f4f6f9;
-            --card-bg: #ffffff;
-            --text-color: #333333;
-        }
-        * {
-            box-sizing: border-box;
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: #f0f2f5;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #1c1e21;
         }
-        body {
-            background-color: var(--light-bg);
-            color: var(--text-color);
-            line-height: 1.6;
-        }
-        /* الشريط العلوي */
         header {
-            background-color: var(--dark-color);
-            color: #fff;
-            padding: 15px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 4px solid var(--primary-color);
+            background: linear-gradient(135deg, #0d47a1, #1976d2);
+            color: white;
+            padding: 25px 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
         }
-        .logo {
-            font-size: 28px;
-            font-weight: bold;
-            color: #fff;
-            text-decoration: none;
-        }
-        .logo span {
-            color: var(--primary-color);
-        }
-        nav a {
-            color: #fff;
-            text-decoration: none;
-            margin-right: 20px;
-            font-weight: 500;
-            transition: color 0.3s;
-        }
-        nav a:hover {
-            color: var(--primary-color);
-        }
-        /* شريط الأخبار العاجلة */
-        .breaking-news {
-            background-color: var(--primary-color);
-            color: #fff;
-            padding: 10px 5%;
-            display: flex;
-            align-items: center;
-            font-size: 14px;
-        }
-        .breaking-tag {
-            background-color: var(--dark-color);
-            padding: 3px 10px;
-            border-radius: 3px;
-            font-weight: bold;
-            margin-left: 15px;
-        }
-        /* المحتوى الرئيسي */
-        .container {
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
-        /* الخبر الرئيسي */
-        .hero-news {
-            background: var(--card-bg);
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-            margin-bottom: 30px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-        }
-        .hero-img {
-            background-color: #2c3e50;
-            min-height: 300px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-size: 20px;
-            background-image: linear-gradient(45deg, #1a252f, #34495e);
-        }
-        .hero-content {
-            padding: 30px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        .category-badge {
-            background-color: var(--primary-color);
-            color: #fff;
-            padding: 4px 12px;
-            border-radius: 4px;
-            font-size: 12px;
-            width: fit-content;
-            margin-bottom: 15px;
-        }
-        .hero-content h1 {
+        header h1 {
+            margin: 0;
             font-size: 26px;
-            margin-bottom: 15px;
-            color: var(--dark-color);
         }
-        .hero-content p {
-            color: #666;
-            margin-bottom: 20px;
+        header p {
+            margin: 8px 0 0;
+            font-size: 14px;
+            opacity: 0.9;
         }
-        .read-more {
-            color: var(--primary-color);
-            text-decoration: none;
+        .ticker {
+            background-color: #d32f2f;
+            color: white;
+            padding: 10px 15px;
+            font-size: 14px;
             font-weight: bold;
+            text-align: center;
         }
-        /* شبكة الأخبار الفرعية */
-        .section-title {
-            font-size: 22px;
-            margin-bottom: 20px;
-            border-right: 4px solid var(--primary-color);
-            padding-right: 10px;
-        }
-        .news-grid {
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 15px;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: 20px;
         }
-        .news-card {
-            background: var(--card-bg);
-            border-radius: 8px;
+        .card {
+            background: white;
+            border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            transition: transform 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
         }
-        .news-card:hover {
-            transform: translateY(-5px);
+        .card:hover {
+            transform: translateY(-4px);
         }
-        .card-img {
-            height: 180px;
-            background-color: #7f8c8d;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
+        .card img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
         }
-        .card-body {
-            padding: 20px;
+        .card-content {
+            padding: 18px;
         }
-        .card-body h3 {
-            font-size: 18px;
+        .tag {
+            display: inline-block;
+            background-color: #e3f2fd;
+            color: #0d47a1;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
             margin-bottom: 10px;
-            color: var(--dark-color);
         }
-        .card-body p {
+        .card h2 {
+            font-size: 18px;
+            margin: 0 0 10px;
+            line-height: 1.4;
+        }
+        .card p {
             font-size: 14px;
-            color: #666;
-            margin-bottom: 15px;
+            color: #555;
+            line-height: 1.6;
+            margin: 0 0 15px;
         }
         .date {
             font-size: 12px;
-            color: #999;
+            color: #888;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
         }
-        /* التذييل */
         footer {
-            background-color: var(--dark-color);
-            color: #aaa;
             text-align: center;
             padding: 20px;
-            margin-top: 50px;
-        }
-        @media (max-width: 768px) {
-            .hero-news {
-                grid-template-columns: 1fr;
-            }
-            header {
-                flex-direction: column;
-                gap: 10px;
-            }
+            background-color: #1c1e21;
+            color: #aaa;
+            font-size: 13px;
+            margin-top: 40px;
         }
     </style>
 </head>
 <body>
 
     <header>
-        <a href="#" class="logo">أخبار <span>اليوم</span></a>
-        <nav>
-            <a href="#">الرئيسية</a>
-            <a href="#">محليات</a>
-            <a href="#">اقتصاد</a>
-            <a href="#">رياضة</a>
-            <a href="#">تقنية</a>
-        </nav>
+        <h1>صحيفة أخبار اليوم</h1>
+        <p>تغطية شاملة لأهم المستجدات المحلية والعالمية — الخميس 31 ديسمبر 2026</p>
     </header>
 
-    <div class="breaking-news">
-        <span class="breaking-tag">عاجل</span>
-        <marquee behavior="scroll" direction="right">إطلاق النسخة الجديدة من منصة أخبار اليوم بتصميم عصري وسريع التصفح لجميع الأجهزة...</marquee>
+    <div class="ticker">
+        عاجل: مؤشر الأسهم السعودية يغلق مرتفعاً عند 9,781 نقطة في ختام تعاملات عام 2026
     </div>
 
     <div class="container">
-        <!-- الخبر الرئيسي -->
-        <article class="hero-news">
-            <div class="hero-img">صورة الخبر الرئيسي</div>
-            <div class="hero-content">
-                <span class="category-badge">تقنية وعلوم</span>
-                <h1>تطورات متسارعة في مجال الذكاء الاصطناعي وتأثيرها على مستقبل الأعمال</h1>
-                <p>تشهد التقنيات الحديثة قفزة نوعية تساهم في تسريع وتيرة الإنتاج وتحسين جودة الخدمات الرقمية حول العالم...</p>
-                <a href="#" class="read-more">اقرأ التفاصيل &larr;</a>
+        <!-- الخبر الأول -->
+        <div class="card">
+            <img src="https://unsplash.com" alt="القضاء الذكي">
+            <div class="card-content">
+                <span class="tag">محليات وتقنية</span>
+                <h2>ديوان المظالم يدشّن مركز الدعم القضائي بتقنيات الذكاء الاصطناعي</h2>
+                <p>دشّن رئيس ديوان المظالم اليوم مركز الدعم القضائي الموحد بـ 11 خدمة ذكية لتسريع الإجراءات وتسهيل الوصول للخدمات العدلية.</p>
+                <div class="date">31 ديسمبر 2026 | المصدر: واس</div>
             </div>
-        </article>
+        </div>
 
-        <!-- أحدث الأخبار -->
-        <h2 class="section-title">أحدث الأخبار</h2>
-        <div class="news-grid">
-            <article class="news-card">
-                <div class="card-img" style="background: #2980b9;">صورة الخبر 1</div>
-                <div class="card-body">
-                    <span class="date">منذ ساعتين • اقتصاد</span>
-                    <h3>نمو ملحوظ في مؤشرات الأسواق المالية مع بداية الربع الجديد</h3>
-                    <p>سجلت الأسواق ارتفاعاً إيجابياً مدعومة بزيادة الاستثمارات في القطاعات التقنية والناشئة.</p>
-                </div>
-            </article>
+        <!-- الخبر الثاني -->
+        <div class="card">
+            <img src="https://unsplash.com" alt="سواحل المملكة">
+            <div class="card-content">
+                <span class="tag">البيئة</span>
+                <h2>أكثر من 99% من تحاليل السواحل السعودية مطابقة للمعايير البيئية</h2>
+                <p>أعلن المركز الوطني للرقابة على الالتزام البيئي نجاح المسح الشامل لـ 67 موقعاً ساحلياً بعد إجراء أكثر من 122 ألف تحليل مخبري.</p>
+                <div class="date">31 ديسمبر 2026 | المصدر: المركز الوطني للبيئة</div>
+            </div>
+        </div>
 
-            <article class="news-card">
-                <div class="card-img" style="background: #27ae60;">صورة الخبر 2</div>
-                <div class="card-body">
-                    <span class="date">منذ 4 ساعات • رياضة</span>
-                    <h3>استعدادات مكثفة للأندية قبيل انطلاق البطولة القارية</h3>
-                    <p>تواصل الفرق تدريباتها اليومية وسط حضور جماهيري كبير وترقب لمواجهات قوية.</p>
-                </div>
-            </article>
+        <!-- الخبر الثالث -->
+        <div class="card">
+            <img src="https://unsplash.com" alt="الأسهم السعودية">
+            <div class="card-content">
+                <span class="tag">اقتصاد وأسواق</span>
+                <h2>سهم بترورابغ يتصدر الأسهم السعودية الأكثر ارتفاعاً خلال 2026 بمكاسب 84%</h2>
+                <p>أنهت السوق المالية السعودية آخر جلسات العام على ارتفاع ملحوظ وسط تفاؤل بتحقيق قطاعات البنوك والاتصالات نمواً قوياً في 2027.</p>
+                <div class="date">31 ديسمبر 2026 | المصدر: الأسواق المالية</div>
+            </div>
+        </div>
 
-            <article class="news-card">
-                <div class="card-img" style="background: #8e44ad;">صورة الخبر 3</div>
-                <div class="card-body">
-                    <span class="date">منذ 6 ساعات • محليات</span>
-                    <h3>مبادرات جديدة لتعزيز التحول الرقمي وتطوير البنية التحتية</h3>
-                    <p>أعلنت الجهات المختصة عن حزمة مشاريع تهدف إلى تسهيل الخدمات الإلكترونية للمواطنين.</p>
-                </div>
-            </article>
+        <!-- الخبر الرابع -->
+        <div class="card">
+            <img src="https://unsplash.com" alt="سباقات الرياض">
+            <div class="card-content">
+                <span class="tag">رياضة</span>
+                <h2>انطلاق منافسات الأسبوع الـ 12 لموسم سباقات الرياض غداً في الجنادرية</h2>
+                <p>تستعد ميدان الملك عبدالعزيز بالجنادرية لاستضافة الحفلين 43 و44 وسط مشاركة نخبة من الجياد والفرسان.</p>
+                <div class="date">31 ديسمبر 2026 | المصدر: وكالة الأنباء السعودية</div>
+            </div>
         </div>
     </div>
 
     <footer>
-        <p>جميع الحقوق محفوظة &copy; 2026 - موقع أخبار اليوم</p>
+        جميع الحقوق محفوظة &copy; 2026 - صحيفة أخبار اليوم
     </footer>
 
 </body>
 </html>
-
