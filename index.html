@@ -3,125 +3,113 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>محاكي السيارات والمدينة المفتوحة 3D - الإصدار الشامل</title>
+    <title>محاكي التعديل والوزنيات المفتوحة 3D</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
         body { overflow: hidden; background: #06080d; color: white; }
         canvas#game-canvas { display: block; width: 100vw; height: 100vh; }
 
-        /* واجهة الورشة والتعديل */
+        /* واجهة الورشة المتقدمة */
         #ui-panel {
-            position: absolute; top: 15px; right: 15px;
-            background: rgba(10, 13, 20, 0.92); backdrop-filter: blur(12px);
-            padding: 15px; border-radius: 14px; border: 1px solid #2b3240;
-            width: 280px; z-index: 10; max-height: 88vh; overflow-y: auto;
-            box-shadow: 0 10px 35px rgba(0,0,0,0.7);
+            position: absolute; top: 12px; right: 12px;
+            background: rgba(10, 13, 20, 0.94); backdrop-filter: blur(14px);
+            padding: 14px; border-radius: 14px; border: 1px solid #2b3240;
+            width: 300px; z-index: 10; max-height: 90vh; overflow-y: auto;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.8);
         }
         #toggle-ui {
-            position: absolute; top: 15px; right: 15px; z-index: 11;
+            position: absolute; top: 12px; right: 12px; z-index: 11;
             background: #00d2ff; color: #000; border: none; padding: 10px 16px;
             border-radius: 10px; font-weight: bold; cursor: pointer; display: none;
-            box-shadow: 0 4px 15px rgba(0, 210, 255, 0.4);
         }
-        h2 { font-size: 15px; margin-bottom: 12px; color: #00d2ff; border-bottom: 1px solid #2b3240; padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+        h2 { font-size: 15px; margin-bottom: 10px; color: #00d2ff; border-bottom: 1px solid #2b3240; padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
         .close-btn { background: none; border: none; color: #ff4757; font-size: 18px; cursor: pointer; }
-        .control-group { margin-bottom: 10px; }
-        label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: #cbd5e1; }
-        select, input[type="range"], input[type="color"], button.action-btn {
-            width: 100%; background: #181d29; color: white; border: 1px solid #384152;
-            padding: 6px; border-radius: 6px; cursor: pointer; font-size: 12px;
+
+        /* تبويبات الورشة */
+        .tabs { display: flex; gap: 4px; margin-bottom: 12px; }
+        .tab-btn {
+            flex: 1; background: #181d29; border: 1px solid #334155; color: #94a3b8;
+            padding: 6px 2px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold;
         }
-        input[type="color"] { height: 30px; padding: 2px; }
-        button.action-btn { background: #00d2ff; color: #000; font-weight: bold; border: none; margin-top: 6px; transition: 0.2s; }
-        button.action-btn:hover { background: #38bdf8; }
+        .tab-btn.active { background: #00d2ff; color: #000; border-color: #00d2ff; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .control-group { margin-bottom: 9px; }
+        label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; color: #cbd5e1; }
+        select, input[type="range"], input[type="color"], input[type="text"], button.action-btn {
+            width: 100%; background: #181d29; color: white; border: 1px solid #384152;
+            padding: 5px; border-radius: 6px; cursor: pointer; font-size: 12px;
+        }
+        input[type="text"] { cursor: text; user-select: text; font-family: monospace; color: #00ffcc; text-align: center; }
+        input[type="color"] { height: 28px; padding: 2px; }
+        button.action-btn { background: #00d2ff; color: #000; font-weight: bold; border: none; margin-top: 6px; padding: 7px; }
         button.race-btn { background: #ff9f43; color: #000; }
         button.secondary-btn { background: #2b3240; color: #fff; }
 
-        /* الخريطة المصغرة (Minimap) */
+        /* الخريطة المصغرة */
         #minimap-container {
-            position: absolute; top: 15px; left: 15px;
-            width: 150px; height: 150px; border-radius: 50%;
+            position: absolute; top: 12px; left: 12px;
+            width: 140px; height: 140px; border-radius: 50%;
             border: 3px solid #00d2ff; overflow: hidden;
-            background: rgba(10, 14, 22, 0.85);
-            box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
-            z-index: 9;
+            background: rgba(10, 14, 22, 0.85); z-index: 9;
         }
         #minimap { width: 100%; height: 100%; display: block; }
 
-        /* عداد الدرفت والسباق العلوي */
+        /* العداد العلوي */
         #top-hud {
-            position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+            position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
             text-align: center; pointer-events: none; z-index: 9;
-            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
         }
         .hud-pill {
-            font-size: 14px; color: #e2e8f0; background: rgba(10,13,20,0.8);
-            padding: 5px 16px; border-radius: 20px; border: 1px solid #334155;
+            font-size: 13px; color: #e2e8f0; background: rgba(10,13,20,0.85);
+            padding: 4px 14px; border-radius: 20px; border: 1px solid #334155;
         }
         #race-hud { display: none; border-color: #ff9f43; color: #ff9f43; font-weight: bold; }
-        #current-drift-box { opacity: 0; transition: opacity 0.2s, transform 0.2s; transform: scale(0.9); }
-        #current-drift-box.active { opacity: 1; transform: scale(1); }
-        #drift-points { font-size: 34px; font-weight: 900; color: #ff9f43; text-shadow: 0 0 15px rgba(255, 159, 67, 0.8); line-height: 1; }
-        #drift-mult { font-size: 16px; font-weight: bold; color: #00ffcc; }
+        #current-drift-box { opacity: 0; transition: 0.2s; }
+        #current-drift-box.active { opacity: 1; }
+        #drift-points { font-size: 32px; font-weight: 900; color: #ff9f43; text-shadow: 0 0 12px rgba(255,159,67,0.8); }
+        #drift-mult { font-size: 15px; font-weight: bold; color: #00ffcc; }
 
-        /* لوحة العدادات السفلية */
+        /* العدادات السفلية */
         #dashboard {
-            position: absolute; bottom: 20px; right: 20px;
+            position: absolute; bottom: 18px; right: 18px;
             background: rgba(10, 13, 20, 0.9); border: 2px solid #00d2ff;
-            padding: 12px 18px; border-radius: 14px; text-align: center;
-            min-width: 170px; box-shadow: 0 0 25px rgba(0, 210, 255, 0.25);
+            padding: 10px 16px; border-radius: 14px; text-align: center; min-width: 165px;
         }
-        .dash-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-        #speed-val { font-size: 34px; font-weight: 900; color: #fff; line-height: 1; }
-        #gear-val { font-size: 24px; font-weight: bold; color: #ff9f43; background: #1a1f2b; padding: 2px 10px; border-radius: 6px; border: 1px solid #ff9f43; }
-        .bar-container { width: 100%; height: 7px; background: #222; border-radius: 4px; overflow: hidden; margin-top: 4px; }
-        #rpm-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #00d2ff, #ff9f43, #ff4757); transition: width 0.05s; }
-        #nos-bar { width: 100%; height: 100%; background: #00ffcc; transition: width 0.05s; }
+        .dash-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+        #speed-val { font-size: 32px; font-weight: 900; color: #fff; line-height: 1; }
+        #gear-val { font-size: 22px; font-weight: bold; color: #ff9f43; background: #1a1f2b; padding: 2px 9px; border-radius: 6px; border: 1px solid #ff9f43; }
+        .bar-container { width: 100%; height: 6px; background: #222; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+        #rpm-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #00d2ff, #ff9f43, #ff4757); }
+        #nos-bar { width: 100%; height: 100%; background: #00ffcc; }
 
-        /* أزرار التحكم للجوال */
+        /* أزرار الجوال */
         #mobile-controls {
-            position: absolute; bottom: 20px; left: 20px; right: 205px;
+            position: absolute; bottom: 18px; left: 18px; right: 200px;
             display: flex; justify-content: space-between; pointer-events: none;
         }
-        .btn-group { display: flex; gap: 10px; pointer-events: auto; align-items: flex-end; }
+        .btn-group { display: flex; gap: 8px; pointer-events: auto; align-items: flex-end; }
         .ctrl-btn {
-            width: 56px; height: 56px; background: rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, 0.35);
-            border-radius: 50%; color: white; font-size: 13px; font-weight: bold;
-            display: flex; align-items: center; justify-content: center;
-            touch-action: manipulation;
+            width: 54px; height: 54px; background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.35); border-radius: 50%;
+            color: white; font-size: 12px; font-weight: bold;
+            display: flex; align-items: center; justify-content: center; touch-action: manipulation;
         }
-        .ctrl-btn:active { background: rgba(0, 210, 255, 0.6); transform: scale(0.94); }
-        #btn-nos { border-color: #00ffcc; color: #00ffcc; width: 48px; height: 48px; }
-        #btn-drift { border-color: #ff9f43; color: #ff9f43; width: 48px; height: 48px; }
-
-        #hints {
-            position: absolute; top: 175px; left: 15px;
-            background: rgba(0,0,0,0.65); padding: 8px 12px; border-radius: 10px;
-            font-size: 11px; color: #cbd5e1; line-height: 1.5; pointer-events: none;
-            border: 1px solid #222;
-        }
+        .ctrl-btn:active { background: rgba(0,210,255,0.6); }
+        #btn-nos { border-color: #00ffcc; color: #00ffcc; width: 46px; height: 46px; }
+        #btn-drift { border-color: #ff9f43; color: #ff9f43; width: 46px; height: 46px; }
     </style>
     <script src="https://cloudflare.com"></script>
 </head>
 <body>
 
-    <!-- الخريطة المصغرة -->
-    <div id="minimap-container">
-        <canvas id="minimap" width="150" height="150"></canvas>
-    </div>
+    <div id="minimap-container"><canvas id="minimap" width="140" height="140"></canvas></div>
 
-    <div id="hints">
-        <b>التحكم:</b> WASD / أسهم<br>
-        <b>تيربو:</b> Shift | <b>جلنط:</b> Space<br>
-        <b>كاميرا:</b> C | <b>كشافات:</b> L<br>
-        <b>قير عادي:</b> E / Q | <b>إعادة:</b> R
-    </div>
-
-    <!-- عداد الدرفت والسباق -->
     <div id="top-hud">
-        <div class="hud-pill">نقاط الدرفت: <span id="score-total-val" style="color:#fff; font-weight:bold;">0</span></div>
-        <div class="hud-pill" id="race-hud">⏱️ الوقت: <span id="race-time">0.0</span>s | نقطة: <span id="cp-count">0/8</span></div>
+        <div class="hud-pill">النقاط: <span id="score-total-val" style="color:#fff;font-weight:bold;">0</span> | القوة الفعلية: <span id="real-hp-hud" style="color:#00ffcc;font-weight:bold;">800</span> HP</div>
+        <div class="hud-pill" id="race-hud">⏱️ <span id="race-time">0.0</span>s | نقطة: <span id="cp-count">0/8</span></div>
         <div id="current-drift-box">
             <div id="drift-points">0</div>
             <div id="drift-mult">DRIFT x1</div>
@@ -132,70 +120,65 @@
 
     <div id="ui-panel">
         <h2>
-            <span>الورشة وتعديل المركبة</span>
+            <span>كراج التعديل المتقدم</span>
             <button class="close-btn" onclick="togglePanel(false)">✖</button>
         </h2>
-        
-        <div class="control-group">
-            <label><span>اختر المركبة (مجسمات 3D مفصلة):</span></label>
-            <select id="car-select">
-                <option value="sport">1. سوبر كار (انسيابية وسرعة)</option>
-                <option value="muscle">2. سيارة عضلات (عزم ودرفت)</option>
-                <option value="suv">3. جيب دفع رباعي (حجم وقوة)</option>
-            </select>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('tab-engine', this)">المكينة</button>
+            <button class="tab-btn" onclick="openTab('tab-tune', this)">الوزنية</button>
+            <button class="tab-btn" onclick="openTab('tab-visual', this)">الشكل</button>
+            <button class="tab-btn" onclick="openTab('tab-codes', this)">أكواد</button>
         </div>
 
-        <div class="control-group">
-            <label><span>ناقل الحركة (القير):</span></label>
-            <select id="gear-mode">
-                <option value="auto">أوتوماتيك (Auto)</option>
-                <option value="manual">عادي - تعشيق (E / Q)</option>
-            </select>
+        <!-- تبويب 1: المكينة والتيربو -->
+        <div id="tab-engine" class="tab-content active">
+            <div class="control-group">
+                <label><span>المركبة الأساسية:</span></label>
+                <select id="car-select">
+                    <option value="sport">1. سوبر كار (V10 Twin-Turbo)</option>
+                    <option value="muscle">2. سيارة عضلات (V8 Supercharged)</option>
+                    <option value="suv">3. جيب دفع رباعي (V8 4x4)</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label><span>نوع الشاحن (التيربو):</span></label>
+                <select id="turbo-stage">
+                    <option value="1.0">بدون تيربو (تنفس طبيعي)</option>
+                    <option value="1.25">تيربو ستريت (Stage 1 - +25%)</option>
+                    <option value="1.55" selected>توين تيربو (Stage 2 - +55%)</option>
+                    <option value="2.0">تيربو سباقات (Stage 3 - +100%)</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label><span>قوة البلوك الأساسية:</span> <span id="hp-val">600</span> HP</label>
+                <input type="range" id="engine-power" min="300" max="1200" step="50" value="600">
+            </div>
+            <div class="control-group">
+                <label><span>ناقل الحركة (القير):</span></label>
+                <select id="gear-mode">
+                    <option value="auto">أوتوماتيك (Auto)</option>
+                    <option value="manual">عادي - تعشيق (E / Q)</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label><span>نظام الدفع (Drivetrain):</span></label>
+                <select id="drive-type">
+                    <option value="rwd">دفع خلفي (RWD - للدرفت)</option>
+                    <option value="awd">دفع رباعي (AWD - للانطلاق)</option>
+                </select>
+            </div>
         </div>
 
-        <div class="control-group">
-            <label><span>الوقت والإضاءة:</span></label>
-            <select id="time-mode">
-                <option value="night">ليل (كشافات ونيون)</option>
-                <option value="sunset">غروب الشمس</option>
-                <option value="day">نهار مشرق</option>
-            </select>
-        </div>
-
-        <div class="control-group">
-            <label><span>لون الهيكل:</span></label>
-            <input type="color" id="car-color" value="#e60000">
-        </div>
-
-        <div class="control-group">
-            <label><span>لون الجنوط:</span></label>
-            <input type="color" id="rim-color" value="#d4af37">
-        </div>
-
-        <div class="control-group">
-            <label><span>إضاءة النيون السفلية:</span></label>
-            <input type="color" id="neon-color" value="#00ffcc">
-        </div>
-
-        <div class="control-group">
-            <label><span>قوة المكينة (HP):</span> <span id="hp-val">800</span></label>
-            <input type="range" id="engine-power" min="400" max="1600" step="50" value="800">
-        </div>
-
-        <div class="control-group">
-            <label><span>التهبيط (ارتفاع المساعدات):</span></label>
-            <input type="range" id="suspension-height" min="0.20" max="0.60" step="0.03" value="0.28">
-        </div>
-
-        <div class="control-group">
-            <label><span>التبريز (عرض الكفرات):</span></label>
-            <input type="range" id="wheel-offset" min="0" max="0.25" step="0.05" value="0.05">
-        </div>
-
-        <div class="control-group">
-            <label><span>حجم الجناح الخلفي:</span></label>
-            <input type="range" id="spoiler-size" min="0" max="1" step="0.1" value="0.7">
-        </div>
-
-        <button class="action-btn race-btn" onclick="startRace()">🏁 بدء سباق ضد الوقت (8 نقاط)</button>
-        <button class="action-btn" id="sound-btn">🔊 تفعيل صوت المحرك</button>
+        <!-- تبويب 2: وزنية القيادة -->
+        <div id="tab-tune" class="tab-content">
+            <div class="control-group">
+                <label><span>وزنيات جاهزة سريعة:</span></label>
+                <select id="preset-select" onchange="applyPreset(this.value)">
+                    <option value="balanced">وزنية متوازنة (شارع)</option>
+                    <option value="drift">وزنية تفحيط ودرفت (زوايا حادة)</option>
+                    <option value="drag">وزنية دراق ريس (قومة صاروخية)</option>
+                    <option value="stanced">وزنية ترفيع / تهبيط استعراض</option>
+                </select>
+            </div>
+            <div class="control-group">
