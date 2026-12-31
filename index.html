@@ -1,260 +1,227 @@
-html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>شركة آفاق المستقبل | للحلول والخدمات المتكاملة</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لعبة سيارات واقعية 3D</title>
     <style>
-        :root {
-            --primary: #0f172a;
-            --accent: #2563eb;
-            --light: #f8fafc;
-            --text: #334155;
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
+        body { overflow: hidden; background: #111; color: white; }
+        canvas { display: block; width: 100vw; height: 100vh; }
+
+        /* واجهة التعديل والتحكم */
+        #ui-panel {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(15, 15, 20, 0.85); backdrop-filter: blur(8px);
+            padding: 15px; border-radius: 12px; border: 1px solid #333;
+            width: 260px; z-index: 10;
         }
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+        h2 { font-size: 16px; margin-bottom: 10px; color: #00d2ff; border-bottom: 1px solid #333; padding-bottom: 5px; }
+        .control-group { margin-bottom: 12px; }
+        label { display: block; font-size: 12px; margin-bottom: 4px; color: #ccc; }
+        select, input[type="range"], input[type="color"] {
+            width: 100%; background: #222; color: white; border: 1px solid #444;
+            padding: 5px; border-radius: 6px; cursor: pointer;
         }
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background-color: var(--light);
-            color: var(--text);
-            line-height: 1.6;
+        input[type="color"] { height: 35px; padding: 2px; }
+
+        /* عداد السرعة */
+        #speedometer {
+            position: absolute; bottom: 20px; right: 20px;
+            background: rgba(0, 0, 0, 0.75); border: 2px solid #00d2ff;
+            padding: 10px 20px; border-radius: 10px; text-align: center;
         }
-        /* القائمة العلوية */
-        nav {
-            background-color: #ffffff;
-            padding: 15px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            position: sticky;
-            top: 0;
-            z-index: 100;
+        #speed-val { font-size: 28px; font-weight: bold; color: #00d2ff; }
+        #speed-unit { font-size: 12px; color: #aaa; }
+
+        /* أزرار التحكم للجوال */
+        #mobile-controls {
+            position: absolute; bottom: 20px; left: 20px; right: 140px;
+            display: flex; justify-content: space-between; pointer-events: none;
         }
-        .logo {
-            font-size: 22px;
-            font-weight: bold;
-            color: var(--primary);
+        .btn-group { display: flex; gap: 10px; pointer-events: auto; }
+        .ctrl-btn {
+            width: 60px; height: 60px; background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 50%;
+            color: white; font-size: 20px; font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+            touch-action: manipulation;
         }
-        .logo span {
-            color: var(--accent);
-        }
-        .nav-links {
-            display: flex;
-            gap: 20px;
-            list-style: none;
-        }
-        .nav-links a {
-            text-decoration: none;
-            color: var(--text);
-            font-weight: 500;
-            font-size: 15px;
-        }
-        /* الواجهة الرئيسية */
-        .hero {
-            background: linear-gradient(135deg, var(--primary) 0%, #1e293b 100%);
-            color: white;
-            text-align: center;
-            padding: 80px 20px;
-        }
-        .hero h1 {
-            font-size: 34px;
-            margin-bottom: 15px;
-        }
-        .hero p {
-            font-size: 17px;
-            max-width: 600px;
-            margin: 0 auto 30px;
-            color: #cbd5e1;
-        }
-        .btn {
-            display: inline-block;
-            background-color: var(--accent);
-            color: white;
-            padding: 12px 30px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: bold;
-            transition: background 0.3s;
-        }
-        .btn:hover {
-            background-color: #1d4ed8;
-        }
-        /* الأقسام العامة */
-        section {
-            padding: 60px 5%;
-            max-width: 1100px;
-            margin: 0 auto;
-        }
-        .section-title {
-            text-align: center;
-            font-size: 26px;
-            color: var(--primary);
-            margin-bottom: 40px;
-        }
-        /* قسم الخدمات */
-        .services-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 25px;
-        }
-        .service-card {
-            background: white;
-            padding: 30px 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
-            border-top: 4px solid var(--accent);
-        }
-        .service-card h3 {
-            color: var(--primary);
-            margin-bottom: 12px;
-            font-size: 20px;
-        }
-        /* الإحصائيات */
-        .stats {
-            background-color: var(--primary);
-            color: white;
-            border-radius: 16px;
-            padding: 40px 20px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 20px;
-            text-align: center;
-        }
-        .stat-item h2 {
-            font-size: 32px;
-            color: #60a5fa;
-        }
-        /* نموذج التواصل */
-        .contact-box {
-            background: white;
-            padding: 35px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
-            max-width: 600px;
-            margin: 0 auto;
-        }
-        .form-group {
-            margin-bottom: 18px;
-        }
-        .form-group label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: bold;
-            font-size: 14px;
-        }
-        .form-group input, .form-group textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-family: inherit;
-        }
-        .submit-btn {
-            width: 100%;
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 14px;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        footer {
-            background-color: #0f172a;
-            color: #94a3b8;
-            text-align: center;
-            padding: 25px;
-            font-size: 14px;
-            margin-top: 50px;
-        }
+        .ctrl-btn:active { background: rgba(0, 210, 255, 0.5); }
     </style>
+    <!-- استدعاء مكتبة Three.js للرسومات ثلاثية الأبعاد -->
+    <script src="https://cloudflare.com"></script>
 </head>
 <body>
 
-    <nav>
-        <div class="logo">آفاق <span>المستقبل</span></div>
-        <ul class="nav-links">
-            <li><a href="#about">من نحن</a></li>
-            <li><a href="#services">خدماتنا</a></li>
-            <li><a href="#contact">تواصل معنا</a></li>
-        </ul>
-    </nav>
+    <!-- قائمة اختيار وتعديل السيارة -->
+    <div id="ui-panel">
+        <h2>الورشة وتعديل المركبة</h2>
+        
+        <div class="control-group">
+            <label>اختر السيارة (3 سيارات):</label>
+            <select id="car-select">
+                <option value="sport">1. سيارة رياضية (سريعة وخفيفة)</option>
+                <option value="muscle">2. سيارة عضلات (عزم عالي ودرفت)</option>
+                <option value="suv">3. جيب دفع رباعي (ثبات وحجم كبير)</option>
+            </select>
+        </div>
 
-    <div class="hero">
-        <h1>نبني حلولاً مبتكرة لنمو أعمالك</h1>
-        <p>نقدم خدمات احترافية متكاملة بأعلى معايير الجودة والاحترافية لمساعدة الشركات والأفراد على تحقيق أهدافهم بكفاءة.</p>
-        <a href="#contact" class="btn">اطلب استشارتك الآن</a>
+        <div class="control-group">
+            <label>لون الهيكل:</label>
+            <input type="color" id="car-color" value="#e60000">
+        </div>
+
+        <div class="control-group">
+            <label>تعديل قوة المكينة (HP): <span id="hp-val">500</span></label>
+            <input type="range" id="engine-power" min="300" max="1200" step="50" value="500">
+        </div>
+
+        <div class="control-group">
+            <label>ارتفاع المساعدات (التهبيط):</label>
+            <input type="range" id="suspension-height" min="0.25" max="0.65" step="0.05" value="0.35">
+        </div>
+
+        <div class="control-group">
+            <label>زاوية الجناح الخلفي:</label>
+            <input type="range" id="spoiler-size" min="0" max="1" step="0.1" value="0.5">
+        </div>
     </div>
 
-    <section id="about">
-        <h2 class="section-title">من نحن</h2>
-        <p style="text-align: center; max-width: 750px; margin: 0 auto 40px; font-size: 16px;">
-            نحن شركة رائدة متخصصة في تقديم الحلول التجارية والتقنية، نجمع بين الخبرة الطويلة وأحدث الأساليب لتقديم قيمة حقيقية لعملائنا في جميع أنحاء المملكة.
-        </p>
-        <div class="stats">
-            <div class="stat-item">
-                <h2>+150</h2>
-                <p>مشروع منجز</p>
-            </div>
-            <div class="stat-item">
-                <h2>+80</h2>
-                <p>عميل سعيد</p>
-            </div>
-            <div class="stat-item">
-                <h2>10</h2>
-                <p>سنوات خبرة</p>
-            </div>
+    <!-- عداد السرعة -->
+    <div id="speedometer">
+        <div id="speed-val">0</div>
+        <div id="speed-unit">KM/H</div>
+    </div>
+
+    <!-- أزرار التحكم باللمس للجوال -->
+    <div id="mobile-controls">
+        <div class="btn-group">
+            <div class="ctrl-btn" id="btn-left">◀</div>
+            <div class="ctrl-btn" id="btn-right">▶</div>
         </div>
-    </section>
-
-    <section id="services">
-        <h2 class="section-title">خدماتنا المتميزة</h2>
-        <div class="services-grid">
-            <div class="service-card">
-                <h3>الاستشارات وتطوير الأعمال</h3>
-                <p>دراسات جدوى وخطط استراتيجية متكاملة تساعدك على التوسع وزيادة الأرباح بثبات.</p>
-            </div>
-            <div class="service-card">
-                <h3>الحلول التقنية والرقمية</h3>
-                <p>تصميم وتطوير الأنظمة والمواقع الإلكترونية بأحدث التقنيات لضمان سرعة وأمان أعمالك.</p>
-            </div>
-            <div class="service-card">
-                <h3>إدارة المشاريع والتشغيل</h3>
-                <p>إشراف كامل على تنفيذ المشاريع من البداية وحتى التسليم بأعلى معايير الجودة.</p>
-            </div>
+        <div class="btn-group">
+            <div class="ctrl-btn" id="btn-brake">فرامل</div>
+            <div class="ctrl-btn" id="btn-gas">بنزين</div>
         </div>
-    </section>
+    </div>
 
-    <section id="contact">
-        <h2 class="section-title">تواصل معنا</h2>
-        <div class="contact-box">
-            <form action="https://wa.me/966500000000" method="get" target="_blank">
-                <div class="form-group">
-                    <label>الاسم الكامل</label>
-                    <input type="text" placeholder="أدخل اسمك هنا" required>
-                </div>
-                <div class="form-group">
-                    <label>رقم الجوال أو البريد الإلكتروني</label>
-                    <input type="text" placeholder="05xxxxxxxx" required>
-                </div>
-                <div class="form-group">
-                    <label>تفاصيل الطلب</label>
-                    <textarea rows="4" placeholder="كيف يمكننا مساعدتك؟" required></textarea>
-                </div>
-                <button type="submit" class="submit-btn">إرسال عبر الواتساب</button>
-            </form>
-        </div>
-    </section>
+    <script>
+        // 1. إعداد المشهد والكاميرا والإضاءة الواقعية
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87ceeb);
+        scene.fog = new THREE.Fog(0x87ceeb, 40, 250);
 
-    <footer>
-        جميع الحقوق محفوظة &copy; 2026 - شركة آفاق المستقبل
-    </footer>
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.body.appendChild(renderer.domElement);
 
-</body>
-</html>
+        // إضاءة الشمس والظلال
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.6);
+        scene.add(hemiLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        dirLight.position.set(50, 100, 50);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.near = 0.5;
+        dirLight.shadow.camera.far = 300;
+        const d = 100;
+        dirLight.shadow.camera.left = -d; dirLight.shadow.camera.right = d;
+        dirLight.shadow.camera.top = d; dirLight.shadow.camera.bottom = -d;
+        scene.add(dirLight);
+
+        // 2. بناء المضمار والبيئة
+        const groundGeo = new THREE.PlaneGeometry(1000, 1000);
+        const groundMat = new THREE.MeshStandardMaterial({ color: 0x2d3436, roughness: 0.8 });
+        const ground = new THREE.Mesh(groundGeo, groundMat);
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // خطوط الطريق وأقماع للتجربة
+        const gridHelper = new THREE.GridHelper(1000, 100, 0x555555, 0x3a3a3a);
+        scene.add(gridHelper);
+
+        for (let i = 0; i < 40; i++) {
+            const boxGeo = new THREE.BoxGeometry(2, 2, 2);
+            const boxMat = new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xff9f43 : 0xee5253 });
+            const box = new THREE.Mesh(boxGeo, boxMat);
+            box.position.set((Math.random() - 0.5) * 200, 1, (Math.random() - 0.5) * 200);
+            if (box.position.length() > 15) {
+                box.castShadow = true;
+                box.receiveShadow = true;
+                scene.add(box);
+            }
+        }
+
+        // 3. مواصفات السيارات الثلاث
+        const carConfigs = {
+            sport: { width: 1.9, height: 0.55, length: 4.3, cabinLen: 2.0, cabinH: 0.45, weight: 1.0, grip: 0.96 },
+            muscle: { width: 2.0, height: 0.65, length: 4.6, cabinLen: 2.1, cabinH: 0.5, weight: 1.2, grip: 0.92 },
+            suv: { width: 2.2, height: 0.85, length: 4.8, cabinLen: 3.0, cabinH: 0.65, weight: 1.5, grip: 0.95 }
+        };
+
+        let carGroup = new THREE.Group();
+        let bodyMesh, cabinMesh, spoilerMesh;
+        let wheels = [];
+        scene.add(carGroup);
+
+        // دالة بناء السيارة وتحديث شكلها
+        function buildCar(type) {
+            while (carGroup.children.length > 0) carGroup.remove(carGroup.children[0]);
+            wheels = [];
+
+            const cfg = carConfigs[type];
+            const colorVal = document.getElementById('car-color').value;
+            const paintMat = new THREE.MeshStandardMaterial({ color: colorVal, metalness: 0.6, roughness: 0.25 });
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.9, roughness: 0.1 });
+
+            // الهيكل السفلي
+            const bodyGeo = new THREE.BoxGeometry(cfg.width, cfg.height, cfg.length);
+            bodyMesh = new THREE.Mesh(bodyGeo, paintMat);
+            bodyMesh.position.y = parseFloat(document.getElementById('suspension-height').value) + cfg.height / 2;
+            bodyMesh.castShadow = true;
+            carGroup.add(bodyMesh);
+
+            // المقصورة والزجاج
+            const cabinGeo = new THREE.BoxGeometry(cfg.width * 0.85, cfg.cabinH, cfg.cabinLen);
+            cabinMesh = new THREE.Mesh(cabinGeo, glassMat);
+            cabinMesh.position.set(0, bodyMesh.position.y + cfg.height / 2 + cfg.cabinH / 2, -0.2);
+            cabinMesh.castShadow = true;
+            carGroup.add(cabinMesh);
+
+            // الجناح الخلفي
+            const spoilerGeo = new THREE.BoxGeometry(cfg.width * 0.95, 0.08, 0.3);
+            spoilerMesh = new THREE.Mesh(spoilerGeo, paintMat);
+            spoilerMesh.position.set(0, bodyMesh.position.y + cfg.height / 2 + 0.2, -cfg.length / 2 + 0.2);
+            spoilerMesh.scale.y = parseFloat(document.getElementById('spoiler-size').value) * 2 + 0.1;
+            carGroup.add(spoilerMesh);
+
+            // الكفرات الأربعة
+            const wheelGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.32, 24);
+            wheelGeo.rotateZ(Math.PI / 2);
+            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x181818, roughness: 0.7 });
+
+            const wheelPositions = [
+                [-cfg.width / 2 - 0.05, 0.4, cfg.length / 2 - 0.8],
+                [cfg.width / 2 + 0.05, 0.4, cfg.length / 2 - 0.8],
+                [-cfg.width / 2 - 0.05, 0.4, -cfg.length / 2 + 0.8],
+                [cfg.width / 2 + 0.05, 0.4, -cfg.length / 2 + 0.8]
+            ];
+
+            wheelPositions.forEach(pos => {
+                const w = new THREE.Mesh(wheelGeo, wheelMat);
+                w.position.set(...pos);
+                w.castShadow = true;
+                carGroup.add(w);
+                wheels.push(w);
+            });
+        }
+
+        buildCar('sport');
+
