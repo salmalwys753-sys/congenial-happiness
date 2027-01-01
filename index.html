@@ -2,540 +2,1226 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<title>🏎️ سباق وتعديل السيارات</title>
+<title>🏎️ عالم السباق - دراق ريس</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-  body {
-    background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; user-select: none; }
+  #game { display: block; cursor: crosshair; }
+  
+  .hud {
+    position: absolute;
+    pointer-events: none;
     color: #fff;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 10px;
-    user-select: none;
-  }
-  h1 { color: #e94560; margin: 8px 0; font-size: 1.5rem; text-shadow: 0 0 10px #e94560; }
-  
-  .container {
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
-    justify-content: center;
-    max-width: 900px;
+    text-shadow: 0 0 8px #000, 0 0 3px #000;
   }
   
-  canvas {
-    background: #2c2c3e;
+  #topHUD {
+    top: 12px; right: 12px;
+    background: rgba(0,0,0,0.5);
     border-radius: 12px;
-    box-shadow: 0 0 25px rgba(233,69,96,0.5);
+    padding: 10px 16px;
+    border: 2px solid #e94560;
+    backdrop-filter: blur(8px);
+  }
+  #topHUD .row { display: flex; gap: 16px; font-size: 0.9rem; }
+  #topHUD .item { display: flex; flex-direction: column; align-items: center; }
+  #topHUD .val { font-size: 1.1rem; font-weight: bold; color: #ffd700; }
+  #topHUD .lbl { font-size: 0.7rem; color: #aaa; }
+  
+  #speedo {
+    bottom: 20px; right: 20px;
+    text-align: center;
+  }
+  #speedo .num {
+    font-size: 3rem; font-weight: bold; color: #e94560;
+    text-shadow: 0 0 20px #e94560, 0 0 5px #000;
+    line-height: 1;
+  }
+  #speedo .unit { font-size: 0.8rem; color: #fff; letter-spacing: 2px; }
+  
+  #minimap {
+    position: absolute;
+    bottom: 20px; left: 20px;
+    border-radius: 50%;
     border: 3px solid #e94560;
+    box-shadow: 0 0 20px rgba(233,69,96,0.5);
+    background: #111;
   }
   
-  .panel {
-    background: rgba(255,255,255,0.08);
+  #prompt {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.85);
+    border: 2px solid #ffd700;
     border-radius: 12px;
-    padding: 15px;
-    width: 260px;
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255,255,255,0.15);
+    padding: 12px 24px;
+    color: #ffd700;
+    font-size: 1.2rem;
+    font-weight: bold;
+    display: none;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(255,215,0,0.5);
   }
+  #prompt.show { display: block; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{transform:translate(-50%,-50%) scale(1);} 50%{transform:translate(-50%,-50%) scale(1.05);} }
   
-  .panel h2 {
-    color: #e94560;
-    font-size: 1.1rem;
-    margin-bottom: 10px;
-    border-bottom: 1px solid rgba(233,69,96,0.4);
-    padding-bottom: 6px;
+  #workshop {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(15,15,30,0.97);
+    border: 3px solid #e94560;
+    border-radius: 20px;
+    padding: 24px;
+    width: 90%; max-width: 600px;
+    display: none;
+    box-shadow: 0 0 50px rgba(233,69,96,0.6);
+    z-index: 100;
   }
-  
-  .stat {
-    display: flex;
-    justify-content: space-between;
-    margin: 8px 0;
-    font-size: 0.9rem;
-  }
-  .stat span:last-child { color: #00ff88; font-weight: bold; }
-  
-  .upgrade {
-    background: rgba(0,0,0,0.3);
-    border-radius: 8px;
-    padding: 10px;
-    margin: 8px 0;
+  #workshop.show { display: block; }
+  #workshop h2 { color: #e94560; text-align: center; margin-bottom: 16px; font-size: 1.5rem; }
+  #workshop .money { text-align: center; color: #ffd700; font-size: 1.3rem; margin-bottom: 16px; }
+  #workshop .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #workshop .upg {
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    padding: 12px;
     border: 1px solid rgba(255,255,255,0.1);
   }
-  .upgrade .name { font-size: 0.85rem; margin-bottom: 5px; color: #ffd700; }
-  .upgrade .level { font-size: 0.75rem; color: #aaa; }
-  .upgrade button {
-    width: 100%;
-    margin-top: 6px;
-    padding: 6px;
-    border: none;
-    border-radius: 6px;
+  #workshop .upg .name { color: #ffd700; font-size: 0.9rem; margin-bottom: 4px; }
+  #workshop .upg .lvl { font-size: 0.75rem; color: #aaa; margin-bottom: 8px; }
+  #workshop .upg button {
+    width: 100%; padding: 8px; border: none; border-radius: 6px;
     background: linear-gradient(90deg, #e94560, #ff6b6b);
-    color: #fff;
-    font-weight: bold;
-    cursor: pointer;
-    font-size: 0.8rem;
+    color: #fff; font-weight: bold; cursor: pointer; font-size: 0.8rem;
     transition: 0.2s;
   }
-  .upgrade button:hover:not(:disabled) { transform: scale(1.03); box-shadow: 0 0 12px #e94560; }
-  .upgrade button:disabled { background: #444; cursor: not-allowed; color: #888; }
-  
-  .money { color: #ffd700; font-size: 1.2rem; text-align: center; margin: 10px 0; }
-  .money::before { content: "💰 "; }
-  
-  .btn-start {
-    width: 100%;
-    padding: 12px;
+  #workshop .upg button:hover:not(:disabled) { transform: scale(1.05); }
+  #workshop .upg button:disabled { background: #444; color: #777; cursor: not-allowed; }
+  #workshop .close {
+    display: block; margin: 16px auto 0;
+    padding: 10px 30px; background: #00b894; color: #000;
+    border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
     font-size: 1rem;
-    background: linear-gradient(90deg, #00b894, #00ff88);
-    color: #000;
-    border: none;
-    border-radius: 8px;
-    font-weight: bold;
+  }
+  
+  #raceHUD {
+    position: absolute;
+    top: 100px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.85);
+    border: 2px solid #e94560;
+    border-radius: 12px;
+    padding: 12px 20px;
+    color: #fff;
+    display: none;
+    text-align: center;
+    min-width: 300px;
+  }
+  #raceHUD.show { display: block; }
+  #raceHUD .rname { color: #ffd700; font-size: 1.1rem; margin-bottom: 8px; }
+  #raceHUD .bar { background: rgba(255,255,255,0.1); border-radius: 10px; height: 22px; margin: 6px 0; position: relative; overflow: hidden; }
+  #raceHUD .bar .fill { height: 100%; background: linear-gradient(90deg, #00ff88, #ffd700); transition: width 0.1s; }
+  #raceHUD .bar .label { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 0.75rem; font-weight: bold; text-shadow: 0 0 3px #000; }
+  #raceHUD .time { font-size: 0.85rem; color: #e94560; margin-top: 6px; }
+  
+  #result {
+    position: absolute;
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    background: rgba(0,0,0,0.95);
+    border: 3px solid #ffd700;
+    border-radius: 20px;
+    padding: 30px 50px;
+    text-align: center;
+    display: none;
+    z-index: 200;
+    box-shadow: 0 0 60px rgba(255,215,0,0.5);
+  }
+  #result.show { display: block; }
+  #result .title { font-size: 2rem; color: #ffd700; margin-bottom: 15px; }
+  #result .msg { font-size: 1.1rem; color: #fff; margin-bottom: 20px; line-height: 1.6; }
+  #result button {
+    padding: 12px 30px; background: linear-gradient(90deg, #e94560, #ff6b6b);
+    color: #fff; border: none; border-radius: 10px; font-weight: bold; font-size: 1rem;
     cursor: pointer;
-    margin-top: 10px;
+  }
+  
+  #controls {
+    position: absolute;
+    bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.5);
+    border-radius: 10px;
+    padding: 8px 16px;
+    color: #aaa;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+  
+  #startScreen {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 999;
+    color: #fff;
+  }
+  #startScreen h1 { color: #e94560; font-size: 3rem; margin-bottom: 20px; text-shadow: 0 0 30px #e94560; }
+  #startScreen p { color: #aaa; margin-bottom: 30px; font-size: 1.1rem; max-width: 500px; text-align: center; line-height: 1.6; }
+  #startScreen button {
+    padding: 18px 50px;
+    font-size: 1.3rem;
+    background: linear-gradient(90deg, #e94560, #ff6b6b);
+    color: #fff; border: none; border-radius: 15px;
+    font-weight: bold; cursor: pointer;
+    box-shadow: 0 0 30px rgba(233,69,96,0.6);
     transition: 0.2s;
   }
-  .btn-start:hover { transform: scale(1.05); box-shadow: 0 0 15px #00ff88; }
-  
-  .controls-hint {
-    font-size: 0.75rem;
-    color: #aaa;
-    text-align: center;
-    margin-top: 8px;
+  #startScreen button:hover { transform: scale(1.08); box-shadow: 0 0 50px rgba(233,69,96,0.9); }
+  #startScreen .keys { display: flex; gap: 20px; margin-top: 30px; flex-wrap: wrap; justify-content: center; }
+  #startScreen .key {
+    background: rgba(255,255,255,0.1); border-radius: 10px;
+    padding: 10px 15px; border: 1px solid rgba(255,255,255,0.2);
+    font-size: 0.85rem;
   }
-  
-  #gameOverlay {
-    position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.8);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    border-radius: 12px;
-    font-size: 1.3rem;
-  }
-  #gameOverlay.show { display: flex; }
-  #gameOverlay button {
-    margin-top: 15px;
-    padding: 10px 25px;
-    background: #e94560;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: bold;
-  }
-  
-  .canvas-wrap { position: relative; }
+  #startScreen .key b { color: #ffd700; }
 </style>
 </head>
 <body>
 
-<h1>🏎️ سباق وتعديل السيارات 🏁</h1>
+<canvas id="game"></canvas>
 
-<div class="container">
-  <div class="canvas-wrap">
-    <canvas id="game" width="400" height="600"></canvas>
-    <div id="gameOverlay">
-      <div id="overlayText"></div>
-      <button onclick="startGame()">إعادة المحاولة 🔄</button>
-    </div>
+<div id="topHUD" class="hud">
+  <div class="row">
+    <div class="item"><span class="lbl">💰 المال</span><span class="val" id="hudMoney">0</span></div>
+    <div class="item"><span class="lbl">🏁 أنجزت</span><span class="val" id="hudWins">0</span></div>
+    <div class="item"><span class="lbl">⏱️ أفضل</span><span class="val" id="hudBest">--</span></div>
   </div>
-  
-  <div class="panel">
-    <h2>📊 الإحصائيات</h2>
-    <div class="stat"><span>أعلى نقطة:</span><span id="highScore">0</span></div>
-    <div class="stat"><span>السرعة:</span><span id="curSpeed">0</span></div>
-    <div class="stat"><span>المسافة:</span><span id="curDist">0</span></div>
-    
-    <div class="money">الرصيد: <span id="moneyVal">0</span></div>
-    
-    <h2>🔧 ورشة التعديل</h2>
-    <div class="upgrade">
-      <div class="name">⚙️ المحرك (سرعة)</div>
-      <div class="level">المستوى: <span id="lvlEngine">1</span></div>
-      <button id="btnEngine" onclick="upgrade('engine')">ترقية - <span id="costEngine">50</span>💰</button>
-    </div>
-    <div class="upgrade">
-      <div class="name">🛑 الفرامل (تحكم)</div>
-      <div class="level">المستوى: <span id="lvlBrake">1</span></div>
-      <button id="btnBrake" onclick="upgrade('brake')">ترقية - <span id="costBrake">50</span>💰</button>
-    </div>
-    <div class="upgrade">
-      <div class="name">🛞 الإطارات (ثبات)</div>
-      <div class="level">المستوى: <span id="lvlTire">1</span></div>
-      <button id="btnTire" onclick="upgrade('tire')">ترقية - <span id="costTire">50</span>💰</button>
-    </div>
-    <div class="upgrade">
-      <div class="name">✨ النيترو (انطلاقة)</div>
-      <div class="level">المستوى: <span id="lvlNitro">0</span></div>
-      <button id="btnNitro" onclick="upgrade('nitro')">ترقية - <span id="costNitro">100</span>💰</button>
-    </div>
-    
-    <button class="btn-start" onclick="startGame()">🚀 ابدأ اللعب</button>
-    <div class="controls-hint">السهمين ← → للحركة<br>زر Space للنيترو (إن وجد)</div>
+</div>
+
+<div id="speedo" class="hud">
+  <div class="num" id="spdNum">0</div>
+  <div class="unit">KM/H</div>
+</div>
+
+<canvas id="minimap" width="160" height="160"></canvas>
+
+<div id="prompt" class="hud"></div>
+
+<div id="raceHUD">
+  <div class="rname" id="raceName">🏁 سباق</div>
+  <div class="bar">
+    <div class="fill" id="p1Fill" style="width:0%"></div>
+    <div class="label"><span id="p1Name">أنت</span><span id="p1Pos">0%</span></div>
+  </div>
+  <div class="bar">
+    <div class="fill" id="p2Fill" style="width:0%; background: linear-gradient(90deg,#e94560,#ff6b6b);"></div>
+    <div class="label"><span id="p2Name">الخصم</span><span id="p2Pos">0%</span></div>
+  </div>
+  <div class="time" id="raceTime">0.00 ثانية</div>
+</div>
+
+<div id="workshop">
+  <h2>🔧 ورشة التعديل</h2>
+  <div class="money">💰 رصيدك: <span id="wsMoney">0</span></div>
+  <div class="grid" id="wsGrid"></div>
+  <button class="close" onclick="closeWorkshop()">إغلاق ✖</button>
+</div>
+
+<div id="result">
+  <div class="title" id="resTitle">🏆 فزت!</div>
+  <div class="msg" id="resMsg"></div>
+  <button onclick="closeResult()">متابعة</button>
+</div>
+
+<div id="controls">
+  <b>W/↑</b> تسريع • <b>S/↓</b> فرامل • <b>A/D أو ←→</b> توجيه • <b>Space</b> دريفت • <b>E</b> تفاعل
+</div>
+
+<div id="startScreen">
+  <h1>🏎️ عالم السباق</h1>
+  <p>تمشى بحرية في المدينة، ادخل ورشة التعديل، وتحدى الخصوم في 4 خطوط دراق ريس!</p>
+  <button onclick="startWorld()">🚀 ابدأ اللعب</button>
+  <div class="keys">
+    <div class="key"><b>W/↑</b> تسريع</div>
+    <div class="key"><b>S/↓</b> فرامل</div>
+    <div class="key"><b>A/D</b> توجيه</div>
+    <div class="key"><b>Space</b> دريفت</div>
+    <div class="key"><b>E</b> تفاعل</div>
   </div>
 </div>
 
 <script>
+// ═══════════════════════════════════════════════════════════
+// الإعدادات العامة
+// ═══════════════════════════════════════════════════════════
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
-const W = canvas.width, H = canvas.height;
+const miniCanvas = document.getElementById('minimap');
+const mctx = miniCanvas.getContext('2d');
 
-// حالة اللعبة
-let state = {
-  running: false,
-  money: 0,
-  highScore: 0,
-  score: 0,
-  distance: 0,
-  speed: 0,
-  carX: W/2,
-  carY: H - 100,
-  carW: 50,
-  carH: 80,
-  obstacles: [],
-  roadOffset: 0,
-  keys: {},
-  nitroActive: false,
-  nitroFuel: 0,
-  frame: 0
+let W, H;
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// عالم كبير
+const WORLD = {
+  width: 4000,
+  height: 3000,
+  roads: [],      // شبكة الشوارع
+  buildings: [],  // المباني
+  grass: [],      // الحدائق
+  lake: null,     // البحيرة
+  workshops: [],  // الورش
+  races: [],      // خطوط السباق
+  trees: []       // أشجار
 };
 
-// الإحصائيات والتعديلات
-let upgrades = {
-  engine: { level: 1, cost: 50 },
-  brake:  { level: 1, cost: 50 },
-  tire:   { level: 1, cost: 50 },
-  nitro:  { level: 0, cost: 100 }
-};
-
-// تحميل من الذاكرة
-function load() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('racingGameSave') || '{}');
-    if (saved.money !== undefined) state.money = saved.money;
-    if (saved.highScore !== undefined) state.highScore = saved.highScore;
-    if (saved.upgrades) upgrades = saved.upgrades;
-  } catch(e) {}
-  updateUI();
+// ═══════════════════════════════════════════════════════════
+// بناء العالم
+// ═══════════════════════════════════════════════════════════
+function buildWorld() {
+  // شبكة شوارع: 4 شوارع أفقية + 4 عمودية
+  const hRoadsY = [400, 1100, 1900, 2600];
+  const vRoadsX = [500, 1500, 2500, 3500];
+  const roadW = 180;
+  
+  hRoadsY.forEach(y => {
+    WORLD.roads.push({ x: 0, y: y - roadW/2, w: WORLD.width, h: roadW, horizontal: true });
+  });
+  vRoadsX.forEach(x => {
+    WORLD.roads.push({ x: x - roadW/2, y: 0, w: roadW, h: WORLD.height, horizontal: false });
+  });
+  
+  // مبانٍ في المناطق الفارغة
+  const blockW = 700, blockH = 500;
+  for (let bx = 0; bx < 5; bx++) {
+    for (let by = 0; by < 5; by++) {
+      const baseX = bx * 900 + 700;
+      const baseY = by * 700 + 700;
+      if (baseX > WORLD.width - 300 || baseY > WORLD.height - 300) continue;
+      
+      // مبنى عشوائي
+      const bCount = 1 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < bCount; i++) {
+        const w = 150 + Math.random() * 200;
+        const h = 150 + Math.random() * 200;
+        const x = baseX + Math.random() * (blockW - w);
+        const y = baseY + Math.random() * (blockH - h);
+        
+        // تجنب التقاطع مع الشوارع
+        let ok = true;
+        for (const r of WORLD.roads) {
+          if (x < r.x + r.w + 20 && x + w > r.x - 20 && y < r.y + r.h + 20 && y + h > r.y - 20) {
+            ok = false; break;
+          }
+        }
+        if (!ok) continue;
+        
+        const palette = ['#2c3e50', '#34495e', '#4a5568', '#5a6c7d', '#6b7c8d', '#3a4a5a'];
+        WORLD.buildings.push({
+          x, y, w, h,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          roof: Math.random() > 0.5,
+          windows: Math.random() > 0.3
+        });
+      }
+    }
+  }
+  
+  // حدائق
+  WORLD.grass.push({ x: 700, y: 600, w: 500, h: 300 });
+  WORLD.grass.push({ x: 2000, y: 1400, w: 400, h: 400 });
+  WORLD.grass.push({ x: 3000, y: 2200, w: 500, h: 500 });
+  
+  // بحيرة
+  WORLD.lake = { x: 1200, y: 1400, r: 180 };
+  
+  // أشجار
+  for (let i = 0; i < 60; i++) {
+    const x = 100 + Math.random() * (WORLD.width - 200);
+    const y = 100 + Math.random() * (WORLD.height - 200);
+    let inRoad = false;
+    for (const r of WORLD.roads) {
+      if (x > r.x - 20 && x < r.x + r.w + 20 && y > r.y - 20 && y < r.y + r.h + 20) {
+        inRoad = true; break;
+      }
+    }
+    if (inRoad) continue;
+    WORLD.trees.push({ x, y, r: 25 + Math.random() * 15 });
+  }
+  
+  // ورشة التعديل
+  WORLD.workshops.push({ x: 700, y: 250, r: 60, color: '#e94560' });
+  
+  // خطوط سباق دراق (4 خطوط)
+  WORLD.races.push({
+    id: 1, name: '🏁 دراق الشارع الرئيسي',
+    x: 700, y: 400, w: 1400, h: 180,
+    dir: 'horizontal',
+    startX: 200, startY: 400,
+    endX: 1500, endY: 400,
+    reward: 200,
+    opponentSpeed: 0.85,
+    diff: 'سهل'
+  });
+  WORLD.races.push({
+    id: 2, name: '⚡ دراق الشمال',
+    x: 1500, y: 800, w: 180, h: 800,
+    dir: 'vertical',
+    startX: 1500, startY: 1100,
+    endX: 1500, endY: 200,
+    reward: 400,
+    opponentSpeed: 1.0,
+    diff: 'متوسط'
+  });
+  WORLD.races.push({
+    id: 3, name: '🔥 دراق المدينة',
+    x: 300, y: 1900, w: 1400, h: 180,
+    dir: 'horizontal',
+    startX: 200, startY: 1900,
+    endX: 1500, endY: 1900,
+    reward: 700,
+    opponentSpeed: 1.15,
+    diff: 'صعب'
+  });
+  WORLD.races.push({
+    id: 4, name: '💀 دراق المحترفين',
+    x: 2500, y: 200, w: 180, h: 800,
+    dir: 'vertical',
+    startX: 2500, startY: 200,
+    endX: 2500, endY: 1000,
+    reward: 1500,
+    opponentSpeed: 1.35,
+    diff: 'خبير'
+  });
 }
 
-function save() {
-  localStorage.setItem('racingGameSave', JSON.stringify({
-    money: state.money,
-    highScore: state.highScore,
+// ═══════════════════════════════════════════════════════════
+// حالة اللاعب
+// ═══════════════════════════════════════════════════════════
+let player = {
+  x: 700, y: 400,
+  angle: 0,        // بالراديان
+  speed: 0,        // بالبكسل/إطار
+  maxSpeed: 8,
+  accel: 0.15,
+  brake: 0.3,
+  turnSpeed: 0.05,
+  drift: 0,        // انزلاق
+  w: 55, h: 90,
+  color: '#e94560',
+  color2: '#ff6b6b'
+};
+
+let upgrades = {
+  engine: { level: 1, cost: 100, max: 10, name: '⚙️ المحرك', desc: 'سرعة قصوى' },
+  turbo: { level: 0, cost: 150, max: 5, name: '🚀 تيربو', desc: 'تسريع' },
+  tires: { level: 1, cost: 100, max: 10, name: '🛞 إطارات', desc: 'تحكم' },
+  brakes: { level: 1, cost: 80, max: 10, name: '🛑 فرامل', desc: 'توقف' },
+  nitro: { level: 0, cost: 200, max: 5, name: '💨 نيترو', desc: 'دفعة' }
+};
+
+let gameState = {
+  mode: 'world',  // world, race, workshop, prompt
+  money: 0,
+  wins: 0,
+  bestTime: null,
+  keys: {},
+  currentRace: null,
+  raceData: null,
+  camera: { x: 0, y: 0 },
+  prompt: null,
+  worldStarted: false,
+  nitroActive: false,
+  nitroFuel: 0,
+  driftTrail: []
+};
+
+// ═══════════════════════════════════════════════════════════
+// المفاتيح
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  gameState.keys[e.key.toLowerCase()] = true;
+  if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault();
+  if (e.key.toLowerCase() === 'e') tryInteract();
+  if (e.key === 'Escape' && gameState.mode === 'workshop') closeWorkshop();
+});
+document.addEventListener('keyup', e => {
+  gameState.keys[e.key.toLowerCase()] = false;
+});
+
+// ═══════════════════════════════════════════════════════════
+// تحميل / حفظ
+// ═══════════════════════════════════════════════════════════
+function loadSave() {
+  try {
+    const s = JSON.parse(localStorage.getItem('dragRaceWorld') || '{}');
+    if (s.money !== undefined) gameState.money = s.money;
+    if (s.wins !== undefined) gameState.wins = s.wins;
+    if (s.bestTime !== undefined) gameState.bestTime = s.bestTime;
+    if (s.upgrades) upgrades = { ...upgrades, ...s.upgrades };
+  } catch(e) {}
+  updateHUD();
+}
+function saveGame() {
+  localStorage.setItem('dragRaceWorld', JSON.stringify({
+    money: gameState.money,
+    wins: gameState.wins,
+    bestTime: gameState.bestTime,
     upgrades
   }));
 }
 
-function updateUI() {
-  document.getElementById('moneyVal').textContent = Math.floor(state.money);
-  document.getElementById('highScore').textContent = state.highScore;
-  document.getElementById('curSpeed').textContent = Math.floor(state.speed);
-  document.getElementById('curDist').textContent = Math.floor(state.distance);
-  
-  document.getElementById('lvlEngine').textContent = upgrades.engine.level;
-  document.getElementById('lvlBrake').textContent = upgrades.brake.level;
-  document.getElementById('lvlTire').textContent = upgrades.tire.level;
-  document.getElementById('lvlNitro').textContent = upgrades.nitro.level;
-  
-  document.getElementById('costEngine').textContent = upgrades.engine.cost;
-  document.getElementById('costBrake').textContent = upgrades.brake.cost;
-  document.getElementById('costTire').textContent = upgrades.tire.cost;
-  document.getElementById('costNitro').textContent = upgrades.nitro.cost;
-  
-  document.getElementById('btnEngine').disabled = state.money < upgrades.engine.cost;
-  document.getElementById('btnBrake').disabled = state.money < upgrades.brake.cost;
-  document.getElementById('btnTire').disabled = state.money < upgrades.tire.cost;
-  document.getElementById('btnNitro').disabled = state.money < upgrades.nitro.cost;
+// ═══════════════════════════════════════════════════════════
+// HUD
+// ═══════════════════════════════════════════════════════════
+function updateHUD() {
+  document.getElementById('hudMoney').textContent = Math.floor(gameState.money);
+  document.getElementById('hudWins').textContent = gameState.wins;
+  document.getElementById('hudBest').textContent = gameState.bestTime ? gameState.bestTime.toFixed(2) + 'ث' : '--';
+  const kmh = Math.floor(Math.abs(player.speed) * 18);
+  document.getElementById('spdNum').textContent = kmh;
 }
 
-function upgrade(type) {
-  if (state.money < upgrades[type].cost) return;
-  state.money -= upgrades[type].cost;
-  upgrades[type].level++;
-  upgrades[type].cost = Math.floor(upgrades[type].cost * 1.6);
-  save();
-  updateUI();
-}
-
-// إعدادات المفاتيح
-document.addEventListener('keydown', e => {
-  state.keys[e.key] = true;
-  if (e.key === ' ') e.preventDefault();
-});
-document.addEventListener('keyup', e => state.keys[e.key] = false);
-
+// ═══════════════════════════════════════════════════════════
 // بدء اللعبة
-function startGame() {
-  state.running = true;
-  state.score = 0;
-  state.distance = 0;
-  state.speed = 5;
-  state.carX = W/2;
-  state.obstacles = [];
-  state.frame = 0;
-  state.nitroActive = false;
-  state.nitroFuel = upgrades.nitro.level * 20;
-  document.getElementById('gameOverlay').classList.remove('show');
-  updateUI();
+// ═══════════════════════════════════════════════════════════
+function startWorld() {
+  document.getElementById('startScreen').style.display = 'none';
+  gameState.worldStarted = true;
+  player.x = 700; player.y = 400; player.angle = 0;
+  gameState.mode = 'world';
+  loadSave();
 }
 
-function endGame() {
-  state.running = false;
-  const earned = Math.floor(state.distance / 10);
-  state.money += earned;
-  if (state.distance > state.highScore) state.highScore = Math.floor(state.distance);
-  save();
-  updateUI();
-  document.getElementById('overlayText').innerHTML =
-    `💥 تحطمت!<br>المسافة: ${Math.floor(state.distance)}م<br>ربحت: ${earned}💰`;
-  document.getElementById('gameOverlay').classList.add('show');
+// ═══════════════════════════════════════════════════════════
+// الفيزياء والحركة
+// ═══════════════════════════════════════════════════════════
+function updatePlayerPhysics() {
+  const k = gameState.keys;
+  const engineBoost = 1 + (upgrades.engine.level - 1) * 0.12;
+  const turboBoost = upgrades.turbo.level * 0.08;
+  const tireBoost = 1 + (upgrades.tires.level - 1) * 0.08;
+  const brakeBoost = 1 + (upgrades.brakes.level - 1) * 0.15;
+  
+  const maxSpeed = player.maxSpeed * engineBoost;
+  const accel = player.accel * (1 + turboBoost);
+  const turnSpeed = player.turnSpeed * tireBoost;
+  const brakeForce = player.brake * brakeBoost;
+  
+  // النيترو
+  if (k[' '] && gameState.nitroFuel > 0 && upgrades.nitro.level > 0) {
+    gameState.nitroActive = true;
+    gameState.nitroFuel -= 0.4;
+  } else {
+    gameState.nitroActive = false;
+    if (upgrades.nitro.level > 0 && gameState.nitroFuel < upgrades.nitro.level * 20) {
+      gameState.nitroFuel += 0.1;
+    }
+  }
+  
+  const nitroBoost = gameState.nitroActive ? 1.6 : 1;
+  
+  // تسريع / فرامل
+  if (k['w'] || k['arrowup']) {
+    player.speed += accel * nitroBoost;
+  } else if (k['s'] || k['arrowdown']) {
+    player.speed -= brakeForce;
+  } else {
+    player.speed *= 0.98; // احتكاك
+  }
+  
+  // دريفت (Space)
+  if (k[' '] && Math.abs(player.speed) > 3) {
+    player.drift = Math.min(1, player.drift + 0.1);
+  } else {
+    player.drift *= 0.9;
+  }
+  
+  // تحديد السرعة القصوى
+  if (player.speed > maxSpeed * nitroBoost) player.speed *= 0.95;
+  if (player.speed < -maxSpeed * 0.4) player.speed = -maxSpeed * 0.4;
+  
+  // توجيه
+  if (Math.abs(player.speed) > 0.3) {
+    const direction = player.speed > 0 ? 1 : -1;
+    if (k['a'] || k['arrowleft']) {
+      player.angle -= turnSpeed * direction * (1 + player.drift * 0.5);
+    }
+    if (k['d'] || k['arrowright']) {
+      player.angle += turnSpeed * direction * (1 + player.drift * 0.5);
+    }
+  }
+  
+  // تحديث الموقع
+  const dx = Math.cos(player.angle) * player.speed;
+  const dy = Math.sin(player.angle) * player.speed;
+  
+  const newX = player.x + dx;
+  const newY = player.y + dy;
+  
+  // التصادم مع المباني
+  let canMove = true;
+  for (const b of WORLD.buildings) {
+    if (newX > b.x - 25 && newX < b.x + b.w + 25 && newY > b.y - 25 && newY < b.y + b.h + 25) {
+      // فحص أكثر دقة
+      const px = player.x, py = player.y;
+      if (px > b.x - 25 && px < b.x + b.w + 25 && py > b.y - 25 && py < b.y + b.h + 25) {
+        canMove = false; // كان داخل مبنى أصلاً، اسمح بالخروج
+      } else {
+        canMove = false;
+        player.speed *= 0.3;
+        break;
+      }
+    }
+  }
+  
+  if (canMove) {
+    player.x = newX;
+    player.y = newY;
+  } else {
+    player.speed *= 0.5;
+  }
+  
+  // حدود العالم
+  player.x = Math.max(50, Math.min(WORLD.width - 50, player.x));
+  player.y = Math.max(50, Math.min(WORLD.height - 50, player.y));
+  
+  // أثر الدريفت
+  if (player.drift > 0.3 && Math.abs(player.speed) > 4) {
+    gameState.driftTrail.push({
+      x: player.x, y: player.y,
+      life: 30, alpha: 0.7
+    });
+    if (gameState.driftTrail.length > 100) gameState.driftTrail.shift();
+  }
+  
+  // الكاميرا
+  gameState.camera.x = player.x - W / 2;
+  gameState.camera.y = player.y - H / 2;
 }
 
-// رسم السيارة
-function drawCar(x, y, w, h) {
-  // جسم السيارة
-  const grad = ctx.createLinearGradient(x, y, x+w, y+h);
-  grad.addColorStop(0, '#e94560');
-  grad.addColorStop(1, '#ff6b6b');
+// ═══════════════════════════════════════════════════════════
+// التفاعل (E)
+// ═══════════════════════════════════════════════════════════
+function tryInteract() {
+  if (gameState.mode === 'race') return;
+  if (gameState.mode === 'workshop') return;
+  
+  const px = player.x, py = player.y;
+  
+  // ورشة
+  for (const w of WORLD.workshops) {
+    if (Math.hypot(px - w.x, py - w.y) < w.r + 80) {
+      openWorkshop();
+      return;
+    }
+  }
+  
+  // خطوط سباق
+  for (const r of WORLD.races) {
+    const dx = px - r.startX;
+    const dy = py - r.startY;
+    if (Math.hypot(dx, dy) < 130) {
+      startRace(r);
+      return;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// الورشة
+// ═══════════════════════════════════════════════════════════
+function openWorkshop() {
+  gameState.mode = 'workshop';
+  renderWorkshop();
+  document.getElementById('workshop').classList.add('show');
+  document.getElementById('wsMoney').textContent = Math.floor(gameState.money);
+}
+
+function closeWorkshop() {
+  gameState.mode = 'world';
+  document.getElementById('workshop').classList.remove('show');
+  saveGame();
+}
+
+function renderWorkshop() {
+  const grid = document.getElementById('wsGrid');
+  grid.innerHTML = '';
+  for (const key in upgrades) {
+    const u = upgrades[key];
+    const canBuy = gameState.money >= u.cost && u.level < u.max;
+    const div = document.createElement('div');
+    div.className = 'upg';
+    div.innerHTML = `
+      <div class="name">${u.name}</div>
+      <div class="lvl">المستوى: ${u.level}/${u.max} - ${u.desc}</div>
+      <button ${canBuy ? '' : 'disabled'} onclick="buyUpgrade('${key}')">
+        ${u.level >= u.max ? '✅ مكتمل' : `ترقية - ${u.cost}💰`}
+      </button>
+    `;
+    grid.appendChild(div);
+  }
+}
+
+function buyUpgrade(key) {
+  const u = upgrades[key];
+  if (gameState.money >= u.cost && u.level < u.max) {
+    gameState.money -= u.cost;
+    u.level++;
+    u.cost = Math.floor(u.cost * 1.6);
+    saveGame();
+    renderWorkshop();
+    document.getElementById('wsMoney').textContent = Math.floor(gameState.money);
+    updateHUD();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// السباق
+// ═══════════════════════════════════════════════════════════
+function startRace(race) {
+  gameState.mode = 'race';
+  gameState.currentRace = race;
+  gameState.raceData = {
+    startTime: performance.now(),
+    finished: false,
+    playerProgress: 0,
+    opponentProgress: 0,
+    opponentX: race.startX,
+    opponentY: race.startY,
+    opponentSpeed: race.opponentSpeed,
+    playerTime: null,
+    opponentTime: null
+  };
+  
+  // وضع اللاعب على خط البداية
+  if (race.dir === 'horizontal') {
+    player.x = race.startX - 50;
+    player.y = race.startY - 30;
+    player.angle = 0;
+  } else {
+    player.x = race.startX - 30;
+    player.y = race.startY + 50;
+    player.angle = -Math.PI / 2;
+  }
+  player.speed = 0;
+  
+  document.getElementById('raceHUD').classList.add('show');
+  document.getElementById('raceName').textContent = race.name;
+  document.getElementById('p1Name').textContent = 'أنت';
+  document.getElementById('p2Name').textContent = 'الخصم';
+}
+
+function updateRace() {
+  const race = gameState.currentRace;
+  const rd = gameState.raceData;
+  if (!race || rd.finished) return;
+  
+  const elapsed = (performance.now() - rd.startTime) / 1000;
+  document.getElementById('raceTime').textContent = elapsed.toFixed(2) + ' ثانية';
+  
+  // حساب التقدم
+  let totalDist, pDist, oDist;
+  if (race.dir === 'horizontal') {
+    totalDist = Math.abs(race.endX - race.startX);
+    pDist = Math.abs(player.x - race.startX);
+    oDist = Math.abs(rd.opponentX - race.startX);
+  } else {
+    totalDist = Math.abs(race.endY - race.startY);
+    pDist = Math.abs(player.y - race.startY);
+    oDist = Math.abs(rd.opponentY - race.startY);
+  }
+  
+  rd.playerProgress = Math.min(100, (pDist / totalDist) * 100);
+  rd.opponentProgress = Math.min(100, (oDist / totalDist) * 100);
+  
+  document.getElementById('p1Fill').style.width = rd.playerProgress + '%';
+  document.getElementById('p2Fill').style.width = rd.opponentProgress + '%';
+  document.getElementById('p1Pos').textContent = Math.floor(rd.playerProgress) + '%';
+  document.getElementById('p2Pos').textContent = Math.floor(rd.opponentProgress) + '%';
+  
+  // حركة الخصم (محاكاة)
+  const oppSpeed = race.opponentSpeed * 1.8;
+  const oppAccel = 0.05;
+  // تحريك الخصم بسرعة ثابتة تقريباً
+  if (race.dir === 'horizontal') {
+    rd.opponentX += oppSpeed;
+  } else {
+    rd.opponentY -= oppSpeed;
+  }
+  
+  // فحص الفوز
+  if (rd.playerProgress >= 100 && !rd.playerTime) {
+    rd.playerTime = elapsed;
+  }
+  if (rd.opponentProgress >= 100 && !rd.opponentTime) {
+    rd.opponentTime = elapsed;
+  }
+  
+  if (rd.playerTime && rd.opponentTime) {
+    rd.finished = true;
+    endRace(rd.playerTime < rd.opponentTime);
+  }
+}
+
+function endRace(won) {
+  const race = gameState.currentRace;
+  const rd = gameState.raceData;
+  
+  if (won) {
+    gameState.money += race.reward;
+    gameState.wins++;
+    if (!gameState.bestTime || rd.playerTime < gameState.bestTime) {
+      gameState.bestTime = rd.playerTime;
+    }
+    document.getElementById('resTitle').textContent = '🏆 فزت!';
+    document.getElementById('resTitle').style.color = '#00ff88';
+    document.getElementById('resMsg').innerHTML = `
+      الوقت: <b>${rd.playerTime.toFixed(2)} ثانية</b><br>
+      ربحت: <b>${race.reward} 💰</b>
+    `;
+  } else {
+    document.getElementById('resTitle').textContent = '💔 خسرت!';
+    document.getElementById('resTitle').style.color = '#e94560';
+    document.getElementById('resMsg').innerHTML = `
+      وقت الخصم: <b>${rd.opponentTime.toFixed(2)} ثانية</b><br>
+      حاول مرة أخرى بعد ترقية سيارتك!
+    `;
+  }
+  
+  document.getElementById('result').classList.add('show');
+  document.getElementById('raceHUD').classList.remove('show');
+  saveGame();
+  updateHUD();
+}
+
+function closeResult() {
+  document.getElementById('result').classList.remove('show');
+  gameState.mode = 'world';
+  gameState.currentRace = null;
+  gameState.raceData = null;
+  // إعادة اللاعب لموقعه الأصلي
+  player.speed = 0;
+}
+
+// ═══════════════════════════════════════════════════════════
+// الرسم
+// ═══════════════════════════════════════════════════════════
+function drawWorld() {
+  const cam = gameState.camera;
+  
+  // خلفية (عشب/أرض)
+  ctx.fillStyle = '#1a3a1a';
+  ctx.fillRect(0, 0, W, H);
+  
+  // رسم الحدائق
+  for (const g of WORLD.grass) {
+    const sx = g.x - cam.x, sy = g.y - cam.y;
+    if (sx + g.w < 0 || sx > W || sy + g.h < 0 || sy > H) continue;
+    ctx.fillStyle = '#2d5a2d';
+    ctx.fillRect(sx, sy, g.w, g.h);
+  }
+  
+  // رسم البحيرة
+  if (WORLD.lake) {
+    const lx = WORLD.lake.x - cam.x, ly = WORLD.lake.y - cam.y;
+    if (lx + WORLD.lake.r > 0 && lx - WORLD.lake.r < W && ly + WORLD.lake.r > 0 && ly - WORLD.lake.r < H) {
+      const grad = ctx.createRadialGradient(lx, ly, 10, lx, ly, WORLD.lake.r);
+      grad.addColorStop(0, '#4ecdc4');
+      grad.addColorStop(1, '#1a6b6b');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(lx, ly, WORLD.lake.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#2d8a8a';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+  }
+  
+  // رسم الشوارع
+  for (const r of WORLD.roads) {
+    const sx = r.x - cam.x, sy = r.y - cam.y;
+    if (sx + r.w < 0 || sx > W || sy + r.h < 0 || sy > H) continue;
+    ctx.fillStyle = '#2c2c3e';
+    ctx.fillRect(sx, sy, r.w, r.h);
+    
+    // خطوط الطريق
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([40, 40]);
+    ctx.beginPath();
+    if (r.horizontal) {
+      ctx.moveTo(sx, sy + r.h/2);
+      ctx.lineTo(sx + r.w, sy + r.h/2);
+    } else {
+      ctx.moveTo(sx + r.w/2, sy);
+      ctx.lineTo(sx + r.w/2, sy + r.h);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  
+  // رسم المباني
+  for (const b of WORLD.buildings) {
+    const sx = b.x - cam.x, sy = b.y - cam.y;
+    if (sx + b.w < 0 || sx > W || sy + b.h < 0 || sy > H) continue;
+    
+    // ظل
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.fillRect(sx + 8, sy + 8, b.w, b.h);
+    
+    // جسم المبنى
+    ctx.fillStyle = b.color;
+    ctx.fillRect(sx, sy, b.w, b.h);
+    
+    // سطح
+    if (b.roof) {
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.fillRect(sx + 10, sy + 10, b.w - 20, b.h - 20);
+    }
+    
+    // نوافذ
+    if (b.windows) {
+      ctx.fillStyle = '#ffd700';
+      const cols = Math.floor(b.w / 30);
+      const rows = Math.floor(b.h / 30);
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+          if (Math.random() > 0.7) continue; // بعض النوافذ مطفية
+          ctx.fillRect(sx + 15 + i * 30, sy + 15 + j * 30, 12, 15);
+        }
+      }
+    }
+  }
+  
+  // رسم الأشجار
+  for (const t of WORLD.trees) {
+    const sx = t.x - cam.x, sy = t.y - cam.y;
+    if (sx + 60 < 0 || sx - 60 > W || sy + 60 < 0 || sy - 60 > H) continue;
+    // ظل
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath();
+    ctx.arc(sx + 8, sy + 8, t.r, 0, Math.PI * 2);
+    ctx.fill();
+    // تاج
+    ctx.fillStyle = '#2d5a2d';
+    ctx.beginPath();
+    ctx.arc(sx, sy, t.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#3a7a3a';
+    ctx.beginPath();
+    ctx.arc(sx - t.r*0.3, sy - t.r*0.3, t.r*0.6, 0, Math.PI * 2);
+    ctx.fill();
+    // جذع
+    ctx.fillStyle = '#5a3a1a';
+    ctx.fillRect(sx - 5, sy + t.r - 5, 10, 20);
+  }
+  
+  // رسم الورش
+  for (const w of WORLD.workshops) {
+    const sx = w.x - cam.x, sy = w.y - cam.y;
+    if (sx + 100 < 0 || sx - 100 > W || sy + 100 < 0 || sy - 100 > H) continue;
+    
+    // قاعدة
+    ctx.fillStyle = 'rgba(233,69,96,0.3)';
+    ctx.beginPath();
+    ctx.arc(sx, sy, w.r + 20, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // أيقونة الورشة
+    ctx.fillStyle = w.color;
+    ctx.beginPath();
+    ctx.arc(sx, sy, w.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    
+    // رمز الورشة
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 40px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🔧', sx, sy + 5);
+    
+    // اسم
+    ctx.fillStyle = '#ffd700';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('ورشة التعديل', sx, sy + w.r + 25);
+  }
+  
+  // رسم خطوط السباق
+  for (const r of WORLD.races) {
+    const sx = r.startX - cam.x, sy = r.startY - cam.y;
+    if (sx + 200 < 0 || sx - 200 > W || sy + 200 < 0 || sy - 200 > H) continue;
+    
+    // دائرة البداية
+    ctx.strokeStyle = '#00ff88';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([10, 10]);
+    ctx.beginPath();
+    ctx.arc(sx, sy, 80, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    
+    // خلفية الرمز
+    ctx.fillStyle = 'rgba(0,255,136,0.2)';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 50, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // رمز الراية
+    ctx.fillStyle = '#00ff88';
+    ctx.font = 'bold 40px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🏁', sx, sy + 2);
+    
+    // اسم السباق
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(r.name, sx, sy - 70);
+    ctx.fillStyle = '#ffd700';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(`${r.diff} - ${r.reward}💰`, sx, sy - 55);
+  }
+  
+  // رسم أثر الدريفت
+  for (let i = gameState.driftTrail.length - 1; i >= 0; i--) {
+    const d = gameState.driftTrail[i];
+    const sx = d.x - cam.x, sy = d.y - cam.y;
+    ctx.fillStyle = `rgba(255,100,100,${d.alpha * (d.life/30)})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+    ctx.fill();
+    d.life--;
+    if (d.life <= 0) gameState.driftTrail.splice(i, 1);
+  }
+  
+  // رسم الخصم في السباق
+  if (gameState.mode === 'race' && gameState.raceData) {
+    const rd = gameState.raceData;
+    const sx = rd.opponentX - cam.x, sy = rd.opponentY - cam.y;
+    drawCarAt(sx, sy, gameState.currentRace.dir === 'horizontal' ? 0 : -Math.PI/2, '#3498db', '#2980b9');
+  }
+  
+  // رسم اللاعب
+  const psx = player.x - cam.x, psy = player.y - cam.y;
+  drawCarAt(psx, psy, player.angle, player.color, player.color2, true);
+  
+  // مؤشر النيترو
+  if (upgrades.nitro.level > 0) {
+    const maxFuel = upgrades.nitro.level * 20;
+    const pct = gameState.nitroFuel / maxFuel;
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillRect(20, H - 60, 200, 15);
+    ctx.fillStyle = gameState.nitroActive ? '#00ffff' : '#ffd700';
+    ctx.fillRect(20, H - 60, 200 * pct, 15);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(20, H - 60, 200, 15);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('💨 نيترو (Space)', 25, H - 47);
+  }
+}
+
+function drawCarAt(x, y, angle, color, color2, isPlayer) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  
+  // ظل
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.fillRect(-player.w/2 + 5, -player.h/2 + 5, player.w, player.h);
+  
+  // جسم
+  const grad = ctx.createLinearGradient(-player.w/2, -player.h/2, player.w/2, player.h/2);
+  grad.addColorStop(0, color);
+  grad.addColorStop(1, color2);
   ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 8);
+  roundRect(-player.w/2, -player.h/2, player.w, player.h, 8);
   ctx.fill();
   
   // زجاج أمامي
   ctx.fillStyle = '#4ecdc4';
-  ctx.beginPath();
-  ctx.roundRect(x+8, y+10, w-16, 20, 5);
+  roundRect(-player.w/2 + 8, -player.h/2 + 10, player.w - 16, 20, 4);
   ctx.fill();
   
   // زجاج خلفي
   ctx.fillStyle = '#2c3e50';
-  ctx.beginPath();
-  ctx.roundRect(x+10, y+h-30, w-20, 15, 4);
+  roundRect(-player.w/2 + 10, player.h/2 - 28, player.w - 20, 15, 3);
   ctx.fill();
+  
+  // خطوط
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.fillRect(-2, -player.h/2 + 35, 4, player.h - 45);
   
   // عجلات
   ctx.fillStyle = '#111';
-  ctx.fillRect(x-5, y+12, 8, 18);
-  ctx.fillRect(x+w-3, y+12, 8, 18);
-  ctx.fillRect(x-5, y+h-30, 8, 18);
-  ctx.fillRect(x+w-3, y+h-30, 8, 18);
+  ctx.fillRect(-player.w/2 - 5, -player.h/2 + 12, 8, 18);
+  ctx.fillRect(player.w/2 - 3, -player.h/2 + 12, 8, 18);
+  ctx.fillRect(-player.w/2 - 5, player.h/2 - 30, 8, 18);
+  ctx.fillRect(player.w/2 - 3, player.h/2 - 30, 8, 18);
   
-  // إضاءة أمامية
+  // أنوار
   ctx.fillStyle = '#ffff88';
-  ctx.fillRect(x+5, y-3, 10, 5);
-  ctx.fillRect(x+w-15, y-3, 10, 5);
+  ctx.fillRect(-player.w/2 + 5, -player.h/2 - 2, 10, 5);
+  ctx.fillRect(player.w/2 - 15, -player.h/2 - 2, 10, 5);
   
-  // نيترو مشتعل
-  if (state.nitroActive) {
+  // أنوار خلفية
+  ctx.fillStyle = '#ff3333';
+  ctx.fillRect(-player.w/2 + 5, player.h/2 - 3, 10, 4);
+  ctx.fillRect(player.w/2 - 15, player.h/2 - 3, 10, 4);
+  
+  // نيترو
+  if (isPlayer && gameState.nitroActive) {
     ctx.fillStyle = '#00ffff';
     ctx.beginPath();
-    ctx.moveTo(x+10, y+h);
-    ctx.lineTo(x+w/2, y+h + 25 + Math.random()*10);
-    ctx.lineTo(x+w-10, y+h);
+    ctx.moveTo(-player.w/2 + 8, player.h/2);
+    ctx.lineTo(0, player.h/2 + 25 + Math.random() * 15);
+    ctx.lineTo(player.w/2 - 8, player.h/2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(-player.w/2 + 15, player.h/2);
+    ctx.lineTo(0, player.h/2 + 15 + Math.random() * 10);
+    ctx.lineTo(player.w/2 - 15, player.h/2);
     ctx.fill();
   }
+  
+  ctx.restore();
 }
 
-// رسم العوائق
-function drawObstacle(o) {
-  const grad = ctx.createLinearGradient(o.x, o.y, o.x+o.w, o.y+o.h);
-  grad.addColorStop(0, o.color1 || '#2c3e50');
-  grad.addColorStop(1, o.color2 || '#34495e');
-  ctx.fillStyle = grad;
+function roundRect(x, y, w, h, r) {
   ctx.beginPath();
-  ctx.roundRect(o.x, o.y, o.w, o.h, 6);
-  ctx.fill();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// ═══════════════════════════════════════════════════════════
+// الخريطة المصغرة
+// ═══════════════════════════════════════════════════════════
+function drawMinimap() {
+  const size = 160;
+  const scale = size / Math.max(WORLD.width, WORLD.height);
   
-  // تفاصيل
-  ctx.fillStyle = 'rgba(255,255,255,0.2)';
-  ctx.fillRect(o.x+5, o.y+5, o.w-10, 3);
+  mctx.fillStyle = '#0a0a15';
+  mctx.fillRect(0, 0, size, size);
   
-  if (o.type === 'barrier') {
-    ctx.fillStyle = '#ffd700';
-    ctx.fillRect(o.x, o.y + o.h/2 - 3, o.w, 6);
+  // الشوارع
+  mctx.fillStyle = '#444';
+  for (const r of WORLD.roads) {
+    mctx.fillRect(r.x * scale, r.y * scale, r.w * scale, r.h * scale);
+  }
+  
+  // المباني
+  mctx.fillStyle = '#555';
+  for (const b of WORLD.buildings) {
+    mctx.fillRect(b.x * scale, b.y * scale, b.w * scale, b.h * scale);
+  }
+  
+  // الورشة
+  for (const w of WORLD.workshops) {
+    mctx.fillStyle = '#e94560';
+    mctx.beginPath();
+    mctx.arc(w.x * scale, w.y * scale, 4, 0, Math.PI * 2);
+    mctx.fill();
+  }
+  
+  // خطوط السباق
+  for (const r of WORLD.races) {
+    mctx.fillStyle = '#00ff88';
+    mctx.beginPath();
+    mctx.arc(r.startX * scale, r.startY * scale, 3, 0, Math.PI * 2);
+    mctx.fill();
+  }
+  
+  // اللاعب
+  mctx.fillStyle = '#ffd700';
+  mctx.beginPath();
+  mctx.arc(player.x * scale, player.y * scale, 3, 0, Math.PI * 2);
+  mctx.fill();
+  mctx.strokeStyle = '#fff';
+  mctx.lineWidth = 1;
+  mctx.stroke();
+}
+
+// ═══════════════════════════════════════════════════════════
+// نظام التنبيهات (Prompt)
+// ═══════════════════════════════════════════════════════════
+function updatePrompt() {
+  if (gameState.mode !== 'world') {
+    document.getElementById('prompt').classList.remove('show');
+    return;
+  }
+  
+  const px = player.x, py = player.y;
+  let msg = null;
+  
+  for (const w of WORLD.workshops) {
+    if (Math.hypot(px - w.x, py - w.y) < w.r + 80) {
+      msg = 'اضغط E لدخول ورشة التعديل 🔧';
+      break;
+    }
+  }
+  
+  if (!msg) {
+    for (const r of WORLD.races) {
+      if (Math.hypot(px - r.startX, py - r.startY) < 130) {
+        msg = `اضغط E لبدء ${r.name} 🏁`;
+        break;
+      }
+    }
+  }
+  
+  const prompt = document.getElementById('prompt');
+  if (msg) {
+    prompt.textContent = msg;
+    prompt.classList.add('show');
+  } else {
+    prompt.classList.remove('show');
   }
 }
 
-// تحديث
-function update() {
-  if (!state.running) return;
-  
-  state.frame++;
-  const speedFactor = 1 + (upgrades.engine.level - 1) * 0.15;
-  const brakeFactor = 0.8 + upgrades.brake.level * 0.15;
-  const tireFactor = 0.7 + upgrades.tire.level * 0.2;
-  
-  // زيادة السرعة تدريجياً
-  state.speed += 0.01 * speedFactor;
-  const maxSpeed = 15 * speedFactor;
-  if (state.speed > maxSpeed) state.speed = maxSpeed;
-  
-  // النيترو
-  if (state.keys[' '] && state.nitroFuel > 0 && upgrades.nitro.level > 0) {
-    state.nitroActive = true;
-    state.nitroFuel -= 0.5;
-  } else {
-    state.nitroActive = false;
-  }
-  
-  const totalSpeed = state.speed * (state.nitroActive ? 1.8 : 1);
-  state.distance += totalSpeed * 0.3;
-  state.roadOffset = (state.roadOffset + totalSpeed) % 80;
-  
-  // حركة السيارة
-  const moveSpeed = 6 * brakeFactor * (state.nitroActive ? 1.3 : 1);
-  if (state.keys['ArrowLeft'] || state.keys['a']) state.carX -= moveSpeed;
-  if (state.keys['ArrowRight'] || state.keys['d']) state.carX += moveSpeed;
-  
-  // حدود الطريق
-  state.carX = Math.max(30, Math.min(W - state.carW - 30, state.carX));
-  
-  // توليد عوائق
-  if (state.frame % Math.max(30, Math.floor(90 / speedFactor)) === 0) {
-    const lane = Math.random() * (W - 120) + 60;
-    const types = ['car', 'barrier', 'cone'];
-    const type = types[Math.floor(Math.random() * types.length)];
-    state.obstacles.push({
-      x: lane,
-      y: -80,
-      w: type === 'cone' ? 25 : 55,
-      h: type === 'cone' ? 30 : 70,
-      type,
-      color1: type === 'car' ? '#3498db' : '#7f8c8d',
-      color2: type === 'car' ? '#2980b9' : '#95a5a6'
-    });
-  }
-  
-  // تحديث العوائق
-  for (let i = state.obstacles.length - 1; i >= 0; i--) {
-    const o = state.obstacles[i];
-    o.y += totalSpeed * 1.2;
-    
-    // تصادم
-    if (state.carX + 5 < o.x + o.w - 5 &&
-        state.carX + state.carW - 5 > o.x + 5 &&
-        state.carY + 5 < o.y + o.h - 5 &&
-        state.carY + state.carH - 5 > o.y + 5) {
-      // تقليل الأضرار حسب الإطارات
-      if (Math.random() < 0.3 * tireFactor) {
-        // نجاة
-        state.obstacles.splice(i, 1);
-        continue;
-      }
-      endGame();
-      return;
+// ═══════════════════════════════════════════════════════════
+// الحلقة الرئيسية
+// ═══════════════════════════════════════════════════════════
+function loop() {
+  if (gameState.worldStarted) {
+    if (gameState.mode === 'world' || gameState.mode === 'race') {
+      updatePlayerPhysics();
+      if (gameState.mode === 'race') updateRace();
+      updatePrompt();
     }
     
-    if (o.y > H + 100) state.obstacles.splice(i, 1);
+    drawWorld();
+    drawMinimap();
+    updateHUD();
+  } else {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
   }
   
-  updateUI();
-}
-
-// رسم
-function draw() {
-  // خلفية
-  ctx.fillStyle = '#1a1a2e';
-  ctx.fillRect(0, 0, W, H);
-  
-  // الطريق
-  ctx.fillStyle = '#2c2c3e';
-  ctx.fillRect(40, 0, W - 80, H);
-  
-  // حواف الطريق
-  ctx.fillStyle = '#e94560';
-  ctx.fillRect(35, 0, 5, H);
-  ctx.fillRect(W - 40, 0, 5, H);
-  
-  // خطوط الطريق
-  ctx.fillStyle = '#ffd700';
-  for (let y = -80 + state.roadOffset; y < H; y += 80) {
-    ctx.fillRect(W/2 - 3, y, 6, 40);
-  }
-  
-  // حواف الطريق المتقطعة
-  ctx.fillStyle = '#fff';
-  for (let y = -80 + state.roadOffset; y < H; y += 80) {
-    ctx.fillRect(45, y, 4, 30);
-    ctx.fillRect(W - 49, y, 4, 30);
-  }
-  
-  // العوائق
-  state.obstacles.forEach(drawObstacle);
-  
-  // السيارة
-  if (state.running) {
-    drawCar(state.carX, state.carY, state.carW, state.carH);
-  }
-  
-  // مؤشر النيترو
-  if (upgrades.nitro.level > 0 && state.running) {
-    const maxFuel = upgrades.nitro.level * 20;
-    const pct = state.nitroFuel / maxFuel;
-    ctx.fillStyle = 'rgba(0,0,0,0.5)';
-    ctx.fillRect(50, H - 25, 150, 12);
-    ctx.fillStyle = '#00ffff';
-    ctx.fillRect(50, H - 25, 150 * pct, 12);
-    ctx.fillStyle = '#fff';
-    ctx.font = '10px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('NITRO', 55, H - 15);
-  }
-  
-  // عداد السرعة
-  if (state.running) {
-    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-    ctx.fillRect(W - 100, 10, 90, 50);
-    ctx.fillStyle = '#e94560';
-    ctx.font = 'bold 28px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(Math.floor(state.speed * 20), W - 55, 45);
-    ctx.fillStyle = '#fff';
-    ctx.font = '10px sans-serif';
-    ctx.fillText('KM/H', W - 55, 57);
-  }
-  
-  // المسافة
-  if (state.running) {
-    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-    ctx.fillRect(10, 10, 90, 30);
-    ctx.fillStyle = '#ffd700';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(Math.floor(state.distance) + 'م', 55, 30);
-  }
-}
-
-// حلقة اللعبة
-function loop() {
-  update();
-  draw();
   requestAnimationFrame(loop);
 }
 
-// Polyfill لـ roundRect
-if (!CanvasRenderingContext2D.prototype.roundRect) {
-  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
-    this.beginPath();
-    this.moveTo(x + r, y);
-    this.arcTo(x + w, y, x + w, y + h, r);
-    this.arcTo(x + w, y + h, x, y + h, r);
-    this.arcTo(x, y + h, x, y, r);
-    this.arcTo(x, y, x + w, y, r);
-    this.closePath();
-    return this;
-  };
-}
-
-load();
+// ═══════════════════════════════════════════════════════════
+// التهيئة
+// ═══════════════════════════════════════════════════════════
+buildWorld();
+loadSave();
 loop();
 </script>
 </body>
