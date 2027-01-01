@@ -4,359 +4,177 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<title>🏎️ عالم السباق - جوال</title>
+<title>🏎️ عالم السباق الأسطوري</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    width: 100%; height: 100%; overflow: hidden;
-    background: #000; user-select: none;
-    -webkit-user-select: none; -webkit-touch-callout: none;
-    touch-action: none;
-  }
-  #game { display: block; width: 100%; height: 100%; touch-action: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; user-select: none; touch-action: none; }
+  #game { display: block; width: 100%; height: 100%; }
   
-  /* ═══════ HUD ═══════ */
-  .hud {
-    position: absolute;
-    pointer-events: none;
-    color: #fff;
-    text-shadow: 0 0 8px #000, 0 0 3px #000;
-    z-index: 10;
-  }
+  .hud { position: absolute; pointer-events: none; color: #fff; text-shadow: 0 0 8px #000; z-index: 10; }
   
-  #topHUD {
-    top: 8px; right: 8px;
-    background: rgba(0,0,0,0.6);
-    border-radius: 10px;
-    padding: 6px 10px;
-    border: 2px solid #e94560;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-  #topHUD .row { display: flex; gap: 10px; }
+  #topHUD { top: 6px; right: 6px; background: rgba(0,0,0,0.7); border-radius: 10px; padding: 5px 8px; border: 2px solid #e94560; font-size: 0.7rem; }
+  #topHUD .row { display: flex; gap: 8px; }
   #topHUD .item { display: flex; flex-direction: column; align-items: center; }
-  #topHUD .val { font-size: 0.9rem; font-weight: bold; color: #ffd700; }
-  #topHUD .lbl { font-size: 0.6rem; color: #aaa; }
+  #topHUD .val { font-size: 0.85rem; font-weight: bold; color: #ffd700; }
+  #topHUD .lbl { font-size: 0.55rem; color: #aaa; }
   
-  /* ═══════ عداد السرعة ═══════ */
-  #speedo {
-    bottom: 160px; right: 20px;
-    text-align: center;
-    z-index: 10;
-  }
-  #speedo .num {
-    font-size: 2.5rem; font-weight: bold; color: #e94560;
-    text-shadow: 0 0 20px #e94560, 0 0 5px #000;
-    line-height: 1;
-  }
-  #speedo .unit { font-size: 0.7rem; color: #fff; letter-spacing: 2px; }
-  #speedo .gear { font-size: 0.8rem; color: #ffd700; margin-top: 2px; }
+  #speedo { bottom: 150px; right: 12px; text-align: center; }
+  #speedo .num { font-size: 2.4rem; font-weight: bold; color: #e94560; text-shadow: 0 0 20px #e94560, 0 0 5px #000; line-height: 1; }
+  #speedo .unit { font-size: 0.65rem; color: #fff; letter-spacing: 2px; }
+  #speedo .gear { font-size: 0.75rem; color: #ffd700; margin-top: 2px; }
   
-  /* ═══════ أزرار اللمس ═══════ */
   .touch-btn {
-    position: absolute;
-    background: rgba(255,255,255,0.15);
-    border: 2px solid rgba(255,255,255,0.4);
-    border-radius: 50%;
-    color: #fff;
-    font-size: 1.5rem;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-    touch-action: none;
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    transition: background 0.15s, transform 0.1s;
+    position: absolute; background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 50%; color: #fff; font-size: 1.4rem; font-weight: bold;
+    display: flex; align-items: center; justify-content: center; z-index: 100;
+    touch-action: none; backdrop-filter: blur(4px); transition: 0.15s;
     user-select: none;
   }
-  .touch-btn:active, .touch-btn.active {
-    background: rgba(233,69,96,0.6);
-    transform: scale(0.92);
-    box-shadow: 0 0 20px rgba(233,69,96,0.8);
-  }
+  .touch-btn:active, .touch-btn.active { background: rgba(233,69,96,0.6); transform: scale(0.92); box-shadow: 0 0 20px rgba(233,69,96,0.8); }
   
-  #btnLeft {
-    bottom: 90px; left: 20px;
-    width: 80px; height: 80px;
-  }
-  #btnRight {
-    bottom: 90px; left: 120px;
-    width: 80px; height: 80px;
-  }
-  #btnGas {
-    bottom: 30px; right: 20px;
-    width: 90px; height: 90px;
-    background: rgba(0,255,136,0.25);
-    border-color: rgba(0,255,136,0.6);
-    font-size: 1.8rem;
-  }
-  #btnGas:active, #btnGas.active {
-    background: rgba(0,255,136,0.7);
-    box-shadow: 0 0 25px rgba(0,255,136,0.9);
-  }
-  #btnBrake {
-    bottom: 130px; right: 20px;
-    width: 75px; height: 75px;
-    background: rgba(255,100,100,0.25);
-    border-color: rgba(255,100,100,0.6);
-  }
-  #btnBrake:active, #btnBrake.active {
-    background: rgba(255,100,100,0.7);
-    box-shadow: 0 0 25px rgba(255,100,100,0.9);
-  }
-  #btnInteract {
-    bottom: 90px; right: 110px;
-    width: 70px; height: 70px;
-    background: rgba(255,215,0,0.25);
-    border-color: rgba(255,215,0,0.6);
-    font-size: 1.3rem;
-  }
-  #btnInteract:active, #btnInteract.active {
-    background: rgba(255,215,0,0.7);
-    box-shadow: 0 0 25px rgba(255,215,0,0.9);
-  }
-  #btnNitro {
-    bottom: 130px; left: 20px;
-    width: 70px; height: 70px;
-    background: rgba(0,255,255,0.25);
-    border-color: rgba(0,255,255,0.6);
-    font-size: 1.3rem;
-  }
-  #btnNitro:active, #btnNitro.active {
-    background: rgba(0,255,255,0.7);
-    box-shadow: 0 0 25px rgba(0,255,255,0.9);
-  }
+  #btnLeft { bottom: 80px; left: 12px; width: 70px; height: 70px; }
+  #btnRight { bottom: 80px; left: 100px; width: 70px; height: 70px; }
+  #btnGas { bottom: 25px; right: 12px; width: 85px; height: 85px; background: rgba(0,255,136,0.25); border-color: rgba(0,255,136,0.6); font-size: 1.7rem; }
+  #btnBrake { bottom: 120px; right: 12px; width: 70px; height: 70px; background: rgba(255,100,100,0.25); border-color: rgba(255,100,100,0.6); }
+  #btnInteract { bottom: 80px; right: 100px; width: 65px; height: 65px; background: rgba(255,215,0,0.25); border-color: rgba(255,215,0,0.6); font-size: 1.2rem; }
+  #btnNitro { bottom: 120px; left: 12px; width: 65px; height: 65px; background: rgba(0,255,255,0.25); border-color: rgba(0,255,255,0.6); font-size: 1.2rem; }
+  #btnHorn { bottom: 120px; left: 100px; width: 65px; height: 65px; background: rgba(255,200,0,0.25); border-color: rgba(255,200,0,0.6); font-size: 1.2rem; }
   
-  /* ═══════ الخريطة المصغرة ═══════ */
-  #minimap {
-    position: absolute;
-    top: 8px; left: 8px;
-    border-radius: 50%;
-    border: 2px solid #e94560;
-    box-shadow: 0 0 15px rgba(233,69,96,0.5);
-    background: #111;
-    z-index: 10;
-  }
+  #minimap { position: absolute; top: 6px; left: 6px; border-radius: 50%; border: 2px solid #e94560; box-shadow: 0 0 15px rgba(233,69,96,0.5); background: #111; z-index: 10; }
   
-  /* ═══════ التنبيه ═══════ */
-  #prompt {
-    position: absolute;
-    top: 45%; left: 50%;
-    transform: translate(-50%, -50%);
-    background: rgba(0,0,0,0.85);
-    border: 2px solid #ffd700;
-    border-radius: 12px;
-    padding: 10px 20px;
-    color: #ffd700;
-    font-size: 1rem;
-    font-weight: bold;
-    display: none;
-    text-align: center;
-    box-shadow: 0 0 30px rgba(255,215,0,0.5);
-    z-index: 50;
-    max-width: 80%;
-  }
+  #camToggle { position: absolute; top: 50px; left: 6px; width: 45px; height: 45px; background: rgba(0,0,0,0.6); border: 2px solid #e94560; border-radius: 50%; color: #fff; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; z-index: 100; cursor: pointer; touch-action: none; }
+  
+  #prompt { position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.85); border: 2px solid #ffd700; border-radius: 12px; padding: 8px 16px; color: #ffd700; font-size: 0.9rem; font-weight: bold; display: none; text-align: center; box-shadow: 0 0 30px rgba(255,215,0,0.5); z-index: 50; max-width: 85%; }
   #prompt.show { display: block; animation: pulse 1s infinite; }
   @keyframes pulse { 0%,100%{transform:translate(-50%,-50%) scale(1);} 50%{transform:translate(-50%,-50%) scale(1.05);} }
   
-  /* ═══════ الورشة ═══════ */
-  #workshop {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    background: rgba(15,15,30,0.97);
-    border: 3px solid #e94560;
-    border-radius: 20px;
-    padding: 16px;
-    width: 95%; max-width: 500px;
-    max-height: 90vh;
-    overflow-y: auto;
-    display: none;
-    box-shadow: 0 0 50px rgba(233,69,96,0.6);
-    z-index: 200;
-  }
-  #workshop.show { display: block; }
-  #workshop h2 { color: #e94560; text-align: center; margin-bottom: 12px; font-size: 1.3rem; }
-  #workshop .money { text-align: center; color: #ffd700; font-size: 1.1rem; margin-bottom: 12px; }
-  #workshop .grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
-  #workshop .upg {
-    background: rgba(255,255,255,0.05);
-    border-radius: 10px;
-    padding: 10px;
-    border: 1px solid rgba(255,255,255,0.1);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-  }
-  #workshop .upg .info { flex: 1; }
-  #workshop .upg .name { color: #ffd700; font-size: 0.85rem; margin-bottom: 2px; }
-  #workshop .upg .lvl { font-size: 0.7rem; color: #aaa; }
-  #workshop .upg button {
-    padding: 8px 14px; border: none; border-radius: 6px;
-    background: linear-gradient(90deg, #e94560, #ff6b6b);
-    color: #fff; font-weight: bold; cursor: pointer; font-size: 0.75rem;
-    transition: 0.2s;
-    min-width: 90px;
-  }
-  #workshop .upg button:active { transform: scale(0.95); }
-  #workshop .upg button:disabled { background: #444; color: #777; cursor: not-allowed; }
-  #workshop .close {
-    display: block; margin: 12px auto 0;
-    padding: 10px 30px; background: #00b894; color: #000;
-    border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
-    font-size: 0.95rem;
-    width: 100%;
-  }
-  
-  /* ═══════ سباق HUD ═══════ */
-  #raceHUD {
-    position: absolute;
-    top: 65px; left: 50%; transform: translateX(-50%);
-    background: rgba(0,0,0,0.85);
-    border: 2px solid #e94560;
-    border-radius: 12px;
-    padding: 8px 14px;
-    color: #fff;
-    display: none;
-    text-align: center;
-    min-width: 260px;
-    max-width: 90%;
-    z-index: 15;
-  }
-  #raceHUD.show { display: block; }
-  #raceHUD .rname { color: #ffd700; font-size: 0.9rem; margin-bottom: 6px; }
-  #raceHUD .bar { background: rgba(255,255,255,0.1); border-radius: 10px; height: 20px; margin: 4px 0; position: relative; overflow: hidden; }
-  #raceHUD .bar .fill { height: 100%; background: linear-gradient(90deg, #00ff88, #ffd700); transition: width 0.1s; }
-  #raceHUD .bar .label { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font-size: 0.7rem; font-weight: bold; text-shadow: 0 0 3px #000; }
-  #raceHUD .time { font-size: 0.8rem; color: #e94560; margin-top: 4px; }
-  
-  /* ═══════ نتيجة السباق ═══════ */
-  #result {
-    position: absolute;
-    top: 50%; left: 50%; transform: translate(-50%,-50%);
-    background: rgba(0,0,0,0.95);
-    border: 3px solid #ffd700;
-    border-radius: 20px;
-    padding: 24px 30px;
-    text-align: center;
-    display: none;
-    z-index: 300;
-    box-shadow: 0 0 60px rgba(255,215,0,0.5);
-    width: 90%;
-    max-width: 400px;
-  }
-  #result.show { display: block; }
-  #result .title { font-size: 1.8rem; color: #ffd700; margin-bottom: 12px; }
-  #result .msg { font-size: 1rem; color: #fff; margin-bottom: 16px; line-height: 1.6; }
-  #result button {
-    padding: 12px 30px; background: linear-gradient(90deg, #e94560, #ff6b6b);
-    color: #fff; border: none; border-radius: 10px; font-weight: bold; font-size: 1rem;
-    cursor: pointer;
-    width: 100%;
-  }
-  
-  /* ═══════ شاشة البداية ═══════ */
-  #startScreen {
-    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-    background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    z-index: 999;
-    color: #fff;
-    padding: 20px;
-    text-align: center;
-  }
-  #startScreen h1 { color: #e94560; font-size: 2.5rem; margin-bottom: 15px; text-shadow: 0 0 30px #e94560; }
-  #startScreen p { color: #aaa; margin-bottom: 25px; font-size: 1rem; max-width: 400px; line-height: 1.6; }
-  #startScreen button {
-    padding: 16px 40px;
-    font-size: 1.2rem;
-    background: linear-gradient(90deg, #e94560, #ff6b6b);
-    color: #fff; border: none; border-radius: 15px;
-    font-weight: bold; cursor: pointer;
-    box-shadow: 0 0 30px rgba(233,69,96,0.6);
-    transition: 0.2s;
-  }
-  #startScreen button:active { transform: scale(0.95); }
-  #startScreen .hint {
-    margin-top: 20px;
-    color: #ffd700;
-    font-size: 0.85rem;
-  }
-  
-  /* ═══════ مؤشر الكاميرا ═══════ */
-  #camToggle {
-    position: absolute;
-    top: 55px; left: 8px;
-    width: 50px; height: 50px;
-    background: rgba(0,0,0,0.6);
-    border: 2px solid #e94560;
-    border-radius: 50%;
-    color: #fff;
-    font-size: 1.2rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  /* ═══════ أزرار القائمة العلوية ═══════ */
+  #menuButtons {
+    position: absolute; top: 50px; right: 6px;
+    display: flex; flex-direction: column; gap: 4px;
     z-index: 100;
-    cursor: pointer;
-    touch-action: none;
   }
-  #camToggle:active { transform: scale(0.9); background: rgba(233,69,96,0.5); }
-  
-  /* ═══════ شريط النيترو ═══════ */
-  #nitroBar {
-    position: absolute;
-    bottom: 8px; left: 50%; transform: translateX(-50%);
-    width: 200px;
-    height: 12px;
+  .menu-btn {
+    width: 45px; height: 45px;
     background: rgba(0,0,0,0.6);
-    border-radius: 6px;
-    overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.3);
-    display: none;
-    z-index: 10;
+    border: 2px solid #e94560;
+    border-radius: 10px;
+    color: #fff; font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; touch-action: none;
+    transition: 0.15s;
   }
-  #nitroBar.show { display: block; }
-  #nitroBar .fill {
-    height: 100%;
-    background: linear-gradient(90deg, #ffd700, #00ffff);
-    transition: width 0.1s;
-  }
+  .menu-btn:active { transform: scale(0.9); background: rgba(233,69,96,0.5); }
   
-  /* ═══════ رسالة تعليمية ═══════ */
-  #tutorial {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    background: rgba(0,0,0,0.9);
-    border: 2px solid #ffd700;
-    border-radius: 15px;
-    padding: 20px;
-    color: #fff;
-    text-align: center;
-    z-index: 500;
-    max-width: 90%;
-    display: none;
+  /* ═══════ نوافذ المنبثقة ═══════ */
+  .modal {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: rgba(15,15,30,0.97); border: 3px solid #e94560;
+    border-radius: 16px; padding: 14px; width: 92%; max-width: 500px;
+    max-height: 88vh; overflow-y: auto; display: none;
+    box-shadow: 0 0 50px rgba(233,69,96,0.6); z-index: 200;
   }
+  .modal.show { display: block; }
+  .modal h2 { color: #e94560; text-align: center; margin-bottom: 12px; font-size: 1.2rem; }
+  .modal .close-btn { display: block; margin: 12px auto 0; padding: 10px 25px; background: #00b894; color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.9rem; width: 100%; }
+  
+  #workshop .money { text-align: center; color: #ffd700; font-size: 1rem; margin-bottom: 10px; }
+  #workshop .grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  #workshop .upg { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 10px; border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  #workshop .upg .info { flex: 1; }
+  #workshop .upg .name { color: #ffd700; font-size: 0.8rem; margin-bottom: 2px; }
+  #workshop .upg .lvl { font-size: 0.65rem; color: #aaa; }
+  #workshop .upg button { padding: 7px 12px; border: none; border-radius: 6px; background: linear-gradient(90deg, #e94560, #ff6b6b); color: #fff; font-weight: bold; cursor: pointer; font-size: 0.7rem; min-width: 80px; }
+  #workshop .upg button:disabled { background: #444; color: #777; }
+  
+  /* ═══════ Garage ═══════ */
+  #garage .cars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #garage .car-card { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 10px; text-align: center; border: 2px solid transparent; cursor: pointer; transition: 0.2s; }
+  #garage .car-card.selected { border-color: #ffd700; box-shadow: 0 0 15px rgba(255,215,0,0.5); }
+  #garage .car-card.locked { opacity: 0.4; cursor: not-allowed; }
+  #garage .car-emoji { font-size: 2.5rem; margin-bottom: 5px; }
+  #garage .car-name { color: #fff; font-size: 0.85rem; font-weight: bold; }
+  #garage .car-stat { font-size: 0.65rem; color: #aaa; margin-top: 3px; }
+  #garage .car-price { color: #ffd700; font-size: 0.75rem; margin-top: 5px; font-weight: bold; }
+  
+  /* ═══════ Shop ═══════ */
+  #shop .grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  #shop .item { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  #shop .item .info { flex: 1; }
+  #shop .item .name { color: #fff; font-size: 0.8rem; font-weight: bold; }
+  #shop .item .desc { color: #aaa; font-size: 0.65rem; }
+  #shop .item .price { color: #ffd700; font-size: 0.8rem; font-weight: bold; }
+  #shop .item button { padding: 7px 12px; border: none; border-radius: 6px; background: linear-gradient(90deg, #00b894, #00ff88); color: #000; font-weight: bold; cursor: pointer; font-size: 0.7rem; }
+  #shop .item button:disabled { background: #444; color: #777; }
+  
+  /* ═══════ Missions ═══════ */
+  #missions .mission { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 10px; margin-bottom: 6px; }
+  #missions .mission .title { color: #ffd700; font-size: 0.85rem; margin-bottom: 4px; }
+  #missions .mission .desc { color: #fff; font-size: 0.75rem; margin-bottom: 5px; }
+  #missions .mission .progress { background: rgba(0,0,0,0.5); height: 10px; border-radius: 5px; overflow: hidden; margin-bottom: 4px; }
+  #missions .mission .progress .fill { height: 100%; background: linear-gradient(90deg, #00ff88, #ffd700); }
+  #missions .mission .reward { color: #ffd700; font-size: 0.7rem; }
+  #missions .mission .done { color: #00ff88; font-size: 0.75rem; font-weight: bold; }
+  
+  /* ═══════ Leaderboard ═══════ */
+  #leaderboard table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+  #leaderboard th { color: #e94560; padding: 6px; text-align: right; border-bottom: 1px solid #e94560; }
+  #leaderboard td { padding: 6px; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  #leaderboard tr.gold td { color: #ffd700; font-weight: bold; }
+  
+  /* ═══════ Achievements ═══════ */
+  #achievements .list { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  #achievements .ach { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 8px; display: flex; align-items: center; gap: 10px; }
+  #achievements .ach .icon { font-size: 1.5rem; }
+  #achievements .ach .info { flex: 1; }
+  #achievements .ach .name { color: #fff; font-size: 0.8rem; font-weight: bold; }
+  #achievements .ach .desc { color: #aaa; font-size: 0.65rem; }
+  #achievements .ach.unlocked .name { color: #ffd700; }
+  #achievements .ach.locked { opacity: 0.4; }
+  
+  /* ═══════ السباق HUD ═══════ */
+  #raceHUD { position: absolute; top: 55px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); border: 2px solid #e94560; border-radius: 12px; padding: 6px 12px; color: #fff; display: none; text-align: center; min-width: 240px; max-width: 88%; z-index: 15; font-size: 0.7rem; }
+  #raceHUD.show { display: block; }
+  #raceHUD .rname { color: #ffd700; font-size: 0.85rem; margin-bottom: 4px; }
+  #raceHUD .bar { background: rgba(255,255,255,0.1); border-radius: 8px; height: 16px; margin: 3px 0; position: relative; overflow: hidden; }
+  #raceHUD .bar .fill { height: 100%; background: linear-gradient(90deg, #00ff88, #ffd700); }
+  #raceHUD .bar .label { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; font-size: 0.6rem; font-weight: bold; text-shadow: 0 0 3px #000; }
+  #raceHUD .time { font-size: 0.75rem; color: #e94560; margin-top: 3px; }
+  
+  /* ═══════ Result ═══════ */
+  #result { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(0,0,0,0.95); border: 3px solid #ffd700; border-radius: 20px; padding: 20px 25px; text-align: center; display: none; z-index: 300; box-shadow: 0 0 60px rgba(255,215,0,0.5); width: 90%; max-width: 350px; }
+  #result.show { display: block; }
+  #result .title { font-size: 1.6rem; color: #ffd700; margin-bottom: 10px; }
+  #result .msg { font-size: 0.9rem; color: #fff; margin-bottom: 12px; line-height: 1.5; }
+  #result button { padding: 10px 25px; background: linear-gradient(90deg, #e94560, #ff6b6b); color: #fff; border: none; border-radius: 10px; font-weight: bold; font-size: 0.9rem; cursor: pointer; width: 100%; }
+  
+  /* ═══════ Start Screen ═══════ */
+  #startScreen { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 999; color: #fff; padding: 20px; text-align: center; }
+  #startScreen h1 { color: #e94560; font-size: 2rem; margin-bottom: 12px; text-shadow: 0 0 30px #e94560; }
+  #startScreen p { color: #aaa; margin-bottom: 20px; font-size: 0.9rem; max-width: 400px; line-height: 1.6; }
+  #startScreen button { padding: 14px 35px; font-size: 1.1rem; background: linear-gradient(90deg, #e94560, #ff6b6b); color: #fff; border: none; border-radius: 15px; font-weight: bold; cursor: pointer; box-shadow: 0 0 30px rgba(233,69,96,0.6); }
+  
+  /* ═══════ Tutorial ═══════ */
+  #tutorial { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.9); border: 2px solid #ffd700; border-radius: 15px; padding: 18px; color: #fff; text-align: center; z-index: 500; max-width: 88%; display: none; }
   #tutorial.show { display: block; }
   #tutorial h3 { color: #ffd700; margin-bottom: 10px; }
-  #tutorial p { font-size: 0.9rem; margin-bottom: 12px; line-height: 1.6; }
-  #tutorial button {
-    padding: 10px 25px; background: #e94560; color: #fff;
-    border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
-    font-size: 0.9rem;
-  }
+  #tutorial p { font-size: 0.85rem; margin-bottom: 12px; line-height: 1.6; }
+  #tutorial button { padding: 10px 25px; background: #e94560; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
+  
+  /* ═══════ Notification ═══════ */
+  #notification { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(255,215,0,0.95); color: #000; padding: 12px 20px; border-radius: 10px; font-weight: bold; z-index: 500; display: none; box-shadow: 0 0 30px rgba(255,215,0,0.7); font-size: 0.9rem; text-align: center; }
+  #notification.show { display: block; animation: notifAnim 2s ease-in-out; }
+  @keyframes notifAnim { 0%{opacity:0;transform:translate(-50%,-50%) scale(0.5);} 20%{opacity:1;transform:translate(-50%,-50%) scale(1);} 80%{opacity:1;} 100%{opacity:0;} }
+  
+  /* ═══════ Weather ═══════ */
+  #weatherLabel { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.6); border: 2px solid #4ecdc4; border-radius: 10px; padding: 4px 10px; color: #4ecdc4; font-size: 0.7rem; font-weight: bold; z-index: 10; display: none; }
+  #weatherLabel.show { display: block; }
 </style>
 </head>
 <body>
 
 <canvas id="game"></canvas>
 
-<!-- ═══════ HUD ═══════ -->
 <div id="topHUD" class="hud">
   <div class="row">
     <div class="item"><span class="lbl">💰</span><span class="val" id="hudMoney">0</span></div>
@@ -371,42 +189,83 @@
   <div class="gear" id="gearVal">D</div>
 </div>
 
-<canvas id="minimap" width="120" height="120"></canvas>
+<canvas id="minimap" width="110" height="110"></canvas>
 
 <div id="camToggle" onclick="toggleCamera()">🎥</div>
 
+<div id="weatherLabel">☀️ صافي</div>
+
+<div id="menuButtons">
+  <div class="menu-btn" onclick="openModal('workshop')" title="ورشة">🔧</div>
+  <div class="menu-btn" onclick="openModal('garage')" title="الكراج">🚗</div>
+  <div class="menu-btn" onclick="openModal('shop')" title="المتجر">🛒</div>
+  <div class="menu-btn" onclick="openModal('missions')" title="المهام">📋</div>
+  <div class="menu-btn" onclick="openModal('leaderboard')" title="الأسرع">🏆</div>
+  <div class="menu-btn" onclick="openModal('achievements')" title="الإنجازات">⭐</div>
+</div>
+
 <div id="prompt"></div>
 
-<div id="nitroBar"><div class="fill" id="nitroFill" style="width:100%"></div></div>
-
-<!-- ═══════ أزرار التحكم ═══════ -->
+<!-- ═══════ أزرار اللمس ═══════ -->
 <div id="btnLeft" class="touch-btn">◀</div>
 <div id="btnRight" class="touch-btn">▶</div>
 <div id="btnGas" class="touch-btn">⬆</div>
 <div id="btnBrake" class="touch-btn">⬇</div>
 <div id="btnInteract" class="touch-btn">E</div>
 <div id="btnNitro" class="touch-btn">💨</div>
+<div id="btnHorn" class="touch-btn">📢</div>
 
 <!-- ═══════ سباق HUD ═══════ -->
 <div id="raceHUD">
   <div class="rname" id="raceName">🏁 سباق</div>
-  <div class="bar">
-    <div class="fill" id="p1Fill" style="width:0%"></div>
-    <div class="label"><span id="p1Name">أنت</span><span id="p1Pos">0%</span></div>
-  </div>
-  <div class="bar">
-    <div class="fill" id="p2Fill" style="width:0%; background: linear-gradient(90deg,#e94560,#ff6b6b);"></div>
-    <div class="label"><span id="p2Name">الخصم</span><span id="p2Pos">0%</span></div>
-  </div>
+  <div class="bar"><div class="fill" id="p1Fill" style="width:0%"></div><div class="label"><span>أنت</span><span id="p1Pos">0%</span></div></div>
+  <div class="bar"><div class="fill" id="p2Fill" style="width:0%; background: linear-gradient(90deg,#e94560,#ff6b6b);"></div><div class="label"><span>الخصم</span><span id="p2Pos">0%</span></div></div>
   <div class="time" id="raceTime">0.00 ثانية</div>
 </div>
 
 <!-- ═══════ الورشة ═══════ -->
-<div id="workshop">
+<div id="workshop" class="modal">
   <h2>🔧 ورشة التعديل</h2>
   <div class="money">💰 رصيدك: <span id="wsMoney">0</span></div>
   <div class="grid" id="wsGrid"></div>
-  <button class="close" onclick="closeWorkshop()">إغلاق ✖</button>
+  <button class="close-btn" onclick="closeModal('workshop')">إغلاق ✖</button>
+</div>
+
+<!-- ═══════ الكراج ═══════ -->
+<div id="garage" class="modal">
+  <h2>🚗 الكراج</h2>
+  <div class="money">💰 رصيدك: <span id="grMoney">0</span></div>
+  <div class="cars" id="grCars"></div>
+  <button class="close-btn" onclick="closeModal('garage')">إغلاق ✖</button>
+</div>
+
+<!-- ═══════ المتجر ═══════ -->
+<div id="shop" class="modal">
+  <h2>🛒 المتجر</h2>
+  <div class="money">💰 رصيدك: <span id="shMoney">0</span></div>
+  <div class="grid" id="shGrid"></div>
+  <button class="close-btn" onclick="closeModal('shop')">إغلاق ✖</button>
+</div>
+
+<!-- ═══════ المهام ═══════ -->
+<div id="missions" class="modal">
+  <h2>📋 المهام اليومية</h2>
+  <div id="msList"></div>
+  <button class="close-btn" onclick="closeModal('missions')">إغلاق ✖</button>
+</div>
+
+<!-- ═══════ الأسرع ═══════ -->
+<div id="leaderboard" class="modal">
+  <h2>🏆 جدول أسرع الأوقات</h2>
+  <table id="lbTable"></table>
+  <button class="close-btn" onclick="closeModal('leaderboard')">إغلاق ✖</button>
+</div>
+
+<!-- ═══════ الإنجازات ═══════ -->
+<div id="achievements" class="modal">
+  <h2>⭐ الإنجازات</h2>
+  <div class="list" id="achList"></div>
+  <button class="close-btn" onclick="closeModal('achievements')">إغلاق ✖</button>
 </div>
 
 <!-- ═══════ نتيجة السباق ═══════ -->
@@ -416,29 +275,25 @@
   <button onclick="closeResult()">متابعة</button>
 </div>
 
-<!-- ═══════ تعليمات ═══════ -->
+<!-- ═══════ التعليمات ═══════ -->
 <div id="tutorial">
   <h3>🎮 كيف تلعب</h3>
-  <p>
-    ⬆ للتسريع • ⬇ للفرامل<br>
-    ◀ ▶ للتوجيه<br>
-    💨 للنيترو • E للتفاعل<br>
-    🎥 لتغيير الكاميرا
-  </p>
+  <p>⬆ تسريع • ⬇ فرامل • ◀ ▶ توجيه<br>💨 نيترو • E تفاعل • 📢 بوق<br>🎥 تبديل الكاميرا<br>🔧 ورشة • 🚗 كراج • 🛒 متجر</p>
   <button onclick="closeTutorial()">فهمت! 🚀</button>
 </div>
 
+<div id="notification"></div>
+
 <!-- ═══════ شاشة البداية ═══════ -->
 <div id="startScreen">
-  <h1>🏎️ عالم السباق</h1>
-  <p>لعبة سباق دراق بمنظور داخل السيارة. تمشى بحرية، عدّل سيارتك، وتحدى الخصوم!</p>
+  <h1>🏎️ عالم السباق الأسطوري</h1>
+  <p>عالم ضخم، 5 سيارات، 8 سباقات، طقس ديناميكي، ومهام يومية!</p>
   <button onclick="startWorld()">🚀 ابدأ اللعب</button>
-  <div class="hint">💡 أفضل تجربة: دوّر الجوال بالعرض</div>
 </div>
 
 <script>
 // ═══════════════════════════════════════════════════════════
-// الإعدادات
+// الإعدادات العامة
 // ═══════════════════════════════════════════════════════════
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -446,100 +301,92 @@ const miniCanvas = document.getElementById('minimap');
 const mctx = miniCanvas.getContext('2d');
 
 let W, H;
-function resize() {
-  W = canvas.width = window.innerWidth;
-  H = canvas.height = window.innerHeight;
-}
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 100));
 resize();
 
-// ═══════════════════════════════════════════════════════════
-// كشف الجوال
-// ═══════════════════════════════════════════════════════════
 const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || 'ontouchstart' in window;
 
 // ═══════════════════════════════════════════════════════════
-// العالم
+// العالم الضخم
 // ═══════════════════════════════════════════════════════════
 const WORLD = {
-  width: 4000,
-  height: 3000,
-  roads: [],
-  buildings: [],
-  grass: [],
-  lake: null,
-  workshops: [],
-  races: [],
-  trees: [],
-  streetLights: [],
-  signs: []
+  width: 8000, height: 6000,
+  roads: [], buildings: [], grass: [], parks: [],
+  lake: null, workshops: [], races: [], trees: [],
+  streetLights: [], signs: [], bridges: [], districts: []
 };
 
 function buildWorld() {
-  const hRoadsY = [400, 1100, 1900, 2600];
-  const vRoadsX = [500, 1500, 2500, 3500];
+  // شبكة شوارع أكبر
+  const hRoadsY = [400, 1100, 1900, 2600, 3400, 4200, 5000];
+  const vRoadsX = [500, 1500, 2500, 3500, 4500, 5500, 6500, 7400];
   const roadW = 180;
   
-  hRoadsY.forEach(y => {
-    WORLD.roads.push({ x: 0, y: y - roadW/2, w: WORLD.width, h: roadW, horizontal: true });
-  });
-  vRoadsX.forEach(x => {
-    WORLD.roads.push({ x: x - roadW/2, y: 0, w: roadW, h: WORLD.height, horizontal: false });
-  });
+  hRoadsY.forEach(y => WORLD.roads.push({ x: 0, y: y - roadW/2, w: WORLD.width, h: roadW, horizontal: true }));
+  vRoadsX.forEach(x => WORLD.roads.push({ x: x - roadW/2, y: 0, w: roadW, h: WORLD.height, horizontal: false }));
+  
+  // مناطق المدينة
+  WORLD.districts = [
+    { name: '🏙️ وسط المدينة', x: 0, y: 0, w: 2500, h: 2000, color: '#2c3e50' },
+    { name: '🏘️ الضاحية', x: 2500, y: 0, w: 2500, h: 2000, color: '#34495e' },
+    { name: '🏭 المنطقة الصناعية', x: 5000, y: 0, w: 3000, h: 2000, color: '#4a4a5a' },
+    { name: '🌳 الحدائق', x: 0, y: 2000, w: 4000, h: 2000, color: '#2d5a2d' },
+    { name: '🏖️ الشاطئ', x: 4000, y: 2000, w: 4000, h: 2000, color: '#4a8a9a' },
+    { name: '🏔️ الجبال', x: 0, y: 4000, w: 8000, h: 2000, color: '#5a5a4a' }
+  ];
   
   // مبانٍ
-  const blockW = 700, blockH = 500;
-  for (let bx = 0; bx < 5; bx++) {
-    for (let by = 0; by < 5; by++) {
+  for (let bx = 0; bx < 8; bx++) {
+    for (let by = 0; by < 6; by++) {
       const baseX = bx * 900 + 700;
       const baseY = by * 700 + 700;
       if (baseX > WORLD.width - 300 || baseY > WORLD.height - 300) continue;
       
-      const bCount = 1 + Math.floor(Math.random() * 3);
+      const bCount = 1 + Math.floor(Math.random() * 4);
       for (let i = 0; i < bCount; i++) {
-        const w = 150 + Math.random() * 200;
-        const h = 150 + Math.random() * 200;
-        const x = baseX + Math.random() * (blockW - w);
-        const y = baseY + Math.random() * (blockH - h);
+        const w = 120 + Math.random() * 200;
+        const h = 120 + Math.random() * 200;
+        const x = baseX + Math.random() * (700 - w);
+        const y = baseY + Math.random() * (500 - h);
         
         let ok = true;
         for (const r of WORLD.roads) {
-          if (x < r.x + r.w + 20 && x + w > r.x - 20 && y < r.y + r.h + 20 && y + h > r.y - 20) {
-            ok = false; break;
-          }
+          if (x < r.x + r.w + 20 && x + w > r.x - 20 && y < r.y + r.h + 20 && y + h > r.y - 20) { ok = false; break; }
         }
         if (!ok) continue;
         
-        const palette = ['#2c3e50', '#34495e', '#4a5568', '#5a6c7d', '#6b7c8d', '#3a4a5a'];
+        const palette = ['#2c3e50', '#34495e', '#4a5568', '#5a6c7d', '#6b7c8d', '#3a4a5a', '#4a3a2a'];
         WORLD.buildings.push({
           x, y, w, h,
           color: palette[Math.floor(Math.random() * palette.length)],
           roof: Math.random() > 0.5,
           windows: Math.random() > 0.3,
-          height: 100 + Math.random() * 150 // للرسم ثلاثي الأبعاد
+          height: 100 + Math.random() * 200
         });
       }
     }
   }
   
-  // حدائق
+  // حدائق ومنتزهات
   WORLD.grass.push({ x: 700, y: 600, w: 500, h: 300 });
   WORLD.grass.push({ x: 2000, y: 1400, w: 400, h: 400 });
-  WORLD.grass.push({ x: 3000, y: 2200, w: 500, h: 500 });
+  WORLD.grass.push({ x: 3000, y: 2200, w: 600, h: 500 });
+  WORLD.grass.push({ x: 800, y: 2600, w: 700, h: 400 });
+  WORLD.grass.push({ x: 1500, y: 3000, w: 800, h: 500 });
+  WORLD.grass.push({ x: 4500, y: 3400, w: 1000, h: 600 });
   
   // بحيرة
   WORLD.lake = { x: 1200, y: 1400, r: 180 };
   
   // أشجار
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 150; i++) {
     const x = 100 + Math.random() * (WORLD.width - 200);
     const y = 100 + Math.random() * (WORLD.height - 200);
     let inRoad = false;
     for (const r of WORLD.roads) {
-      if (x > r.x - 20 && x < r.x + r.w + 20 && y > r.y - 20 && y < r.y + r.h + 20) {
-        inRoad = true; break;
-      }
+      if (x > r.x - 20 && x < r.x + r.w + 20 && y > r.y - 20 && y < r.y + r.h + 20) { inRoad = true; break; }
     }
     if (inRoad) continue;
     WORLD.trees.push({ x, y, r: 25 + Math.random() * 15 });
@@ -548,12 +395,12 @@ function buildWorld() {
   // أعمدة إنارة
   for (const r of WORLD.roads) {
     if (r.horizontal) {
-      for (let x = 100; x < r.w; x += 200) {
+      for (let x = 100; x < r.w; x += 300) {
         WORLD.streetLights.push({ x, y: r.y - 10 });
         WORLD.streetLights.push({ x, y: r.y + r.h + 10 });
       }
     } else {
-      for (let y = 100; y < r.h; y += 200) {
+      for (let y = 100; y < r.h; y += 300) {
         WORLD.streetLights.push({ x: r.x - 10, y });
         WORLD.streetLights.push({ x: r.x + r.w + 10, y });
       }
@@ -563,61 +410,74 @@ function buildWorld() {
   // ورشة
   WORLD.workshops.push({ x: 700, y: 250, r: 60, color: '#e94560' });
   
-  // سباقات
-  WORLD.races.push({
-    id: 1, name: '🏁 دراق الشارع الرئيسي',
-    startX: 200, startY: 400,
-    endX: 1500, endY: 400,
-    dir: 'horizontal',
-    reward: 200,
-    opponentSpeed: 1.4,
-    diff: 'سهل'
-  });
-  WORLD.races.push({
-    id: 2, name: '⚡ دراق الشمال',
-    startX: 1500, startY: 1100,
-    endX: 1500, endY: 200,
-    dir: 'vertical',
-    reward: 400,
-    opponentSpeed: 1.7,
-    diff: 'متوسط'
-  });
-  WORLD.races.push({
-    id: 3, name: '🔥 دراق المدينة',
-    startX: 200, startY: 1900,
-    endX: 1500, endY: 1900,
-    dir: 'horizontal',
-    reward: 700,
-    opponentSpeed: 2.0,
-    diff: 'صعب'
-  });
-  WORLD.races.push({
-    id: 4, name: '💀 دراق المحترفين',
-    startX: 2500, startY: 200,
-    endX: 2500, endY: 1000,
-    dir: 'vertical',
-    reward: 1500,
-    opponentSpeed: 2.5,
-    diff: 'خبير'
-  });
+  // 8 سباقات
+  const raceConfigs = [
+    { id:1, name:'🏁 دراق الشارع الرئيسي', startX:200, startY:400, endX:1500, endY:400, dir:'horizontal', reward:200, oppSpd:1.4, diff:'سهل' },
+    { id:2, name:'⚡ دراق الشمال', startX:1500, startY:1100, endX:1500, endY:200, dir:'vertical', reward:400, oppSpd:1.7, diff:'متوسط' },
+    { id:3, name:'🔥 دراق المدينة', startX:200, startY:1900, endX:1500, endY:1900, dir:'horizontal', reward:700, oppSpd:2.0, diff:'صعب' },
+    { id:4, name:'💀 دراق المحترفين', startX:2500, startY:200, endX:2500, endY:1000, dir:'vertical', reward:1500, oppSpd:2.5, diff:'خبير' },
+    { id:5, name:'🌳 دراق الحدائق', startX:200, startY:2600, endX:1500, endY:2600, dir:'horizontal', reward:500, oppSpd:1.8, diff:'متوسط' },
+    { id:6, name:'🏭 دراق الصناعي', startX:5000, startY:400, endX:7300, endY:400, dir:'horizontal', reward:1000, oppSpd:2.2, diff:'صعب' },
+    { id:7, name:'🏖️ دراق الشاطئ', startX:4500, startY:2600, endX:7500, endY:2600, dir:'horizontal', reward:900, oppSpd:2.0, diff:'صعب' },
+    { id:8, name:'👑 دراق الملكي', startX:3500, startY:4200, endX:7000, endY:4200, dir:'horizontal', reward:3000, oppSpd:3.0, diff:'أسطوري' }
+  ];
+  raceConfigs.forEach(rc => WORLD.races.push(rc));
 }
 
 // ═══════════════════════════════════════════════════════════
-// اللاعب
+// السيارات المتاحة
+// ═══════════════════════════════════════════════════════════
+const CARS = [
+  { id: 'sedan', name: 'سيدان', emoji: '🚗', color: '#e94560', color2: '#ff6b6b', maxSpeed: 10, accel: 0.18, brake: 0.35, turnSpeed: 0.045, price: 0, unlocked: true, desc: 'سيارة عادية' },
+  { id: 'sport', name: 'رياضية', emoji: '🏎️', color: '#3498db', color2: '#2980b9', maxSpeed: 13, accel: 0.22, brake: 0.40, turnSpeed: 0.050, price: 3000, unlocked: false, desc: 'سريعة' },
+  { id: 'muscle', name: 'عضلية', emoji: '🚘', color: '#f39c12', color2: '#e67e22', maxSpeed: 14, accel: 0.20, brake: 0.30, turnSpeed: 0.040, price: 5000, unlocked: false, desc: 'قوية' },
+  { id: 'super', name: 'سوبر', emoji: '🚀', color: '#9b59b6', color2: '#8e44ad', maxSpeed: 16, accel: 0.25, brake: 0.45, turnSpeed: 0.055, price: 10000, unlocked: false, desc: 'خارقة' },
+  { id: 'hyper', name: 'هايبر', emoji: '⚡', color: '#00ff88', color2: '#00cc6a', maxSpeed: 20, accel: 0.30, brake: 0.50, turnSpeed: 0.060, price: 20000, unlocked: false, desc: 'أسطورية' }
+];
+
+// ═══════════════════════════════════════════════════════════
+// المتجر
+// ═══════════════════════════════════════════════════════════
+const SHOP_ITEMS = [
+  { id: 'color_red', name: '🎨 لون أحمر', desc: 'طلاء أحمر لامع', price: 300, type: 'color', value: '#e94560' },
+  { id: 'color_blue', name: '🎨 لون أزرق', desc: 'طلاء أزرق سماوي', price: 300, type: 'color', value: '#3498db' },
+  { id: 'color_green', name: '🎨 لون أخضر', desc: 'طلاء أخضر نيون', price: 300, type: 'color', value: '#00ff88' },
+  { id: 'color_gold', name: '🎨 لون ذهبي', desc: 'طلاء ذهبي فاخر', price: 800, type: 'color', value: '#ffd700' },
+  { id: 'color_purple', name: '🎨 لون بنفسجي', desc: 'طلاء بنفسجي ملكي', price: 800, type: 'color', value: '#9b59b6' },
+  { id: 'color_white', name: '🎨 لون أبيض', desc: 'طلاء أبيض ناصع', price: 500, type: 'color', value: '#ffffff' },
+  { id: 'sticker_flame', name: '🔥 استيكر لهب', desc: 'لهب على الجانبين', price: 1000, type: 'sticker', value: 'flame' },
+  { id: 'sticker_star', name: '⭐ استيكر نجوم', desc: 'نجوم متلألئة', price: 1200, type: 'sticker', value: 'star' },
+  { id: 'sticker_skull', name: '💀 استيكر جمجمة', desc: 'جمجمة مخيفة', price: 1500, type: 'sticker', value: 'skull' },
+  { id: 'horn_default', name: '📢 بوق عادي', desc: 'بوق السيارة العادي', price: 0, type: 'horn', value: 'beep' },
+  { id: 'horn_truck', name: '📢 بوق شاحنة', desc: 'بوق شاحنة قوي', price: 500, type: 'horn', value: 'truck' },
+  { id: 'horn_f1', name: '📢 بوق F1', desc: 'بوق سباق F1', price: 1500, type: 'horn', value: 'f1' }
+];
+
+// ═══════════════════════════════════════════════════════════
+// الإنجازات
+// ═══════════════════════════════════════════════════════════
+const ACHIEVEMENTS = [
+  { id: 'first_race', name: '🏁 أول سباق', desc: 'أكمل أول سباق', icon: '🏁', condition: (s) => s.wins >= 1 },
+  { id: 'win_5', name: '🏆 5 انتصارات', desc: 'افوز 5 سباقات', icon: '🏆', condition: (s) => s.wins >= 5 },
+  { id: 'win_20', name: '👑 20 انتصار', desc: 'افوز 20 سباق', icon: '👑', condition: (s) => s.wins >= 20 },
+  { id: 'millionaire', name: '💎 مليونير', desc: 'اجمع 100,000', icon: '💎', condition: (s) => s.money >= 100000 },
+  { id: 'rich', name: '💰 غني', desc: 'اجمع 10,000', icon: '💰', condition: (s) => s.money >= 10000 },
+  { id: 'collector', name: '🚗 جامع', desc: 'امتلك 3 سيارات', icon: '🚗', condition: (s) => s.ownedCars.length >= 3 },
+  { id: 'speed_demon', name: '⚡ شيطان السرعة', desc: 'اوصل لسرعة 300', icon: '⚡', condition: (s) => s.maxSpeedReached >= 300 },
+  { id: 'drift_king', name: '🏎️ ملك الدريفت', desc: 'انزلق 10 دقائق', icon: '🏎️', condition: (s) => s.totalDriftTime >= 600 },
+  { id: 'explorer', name: '🗺️ مستكشف', desc: 'زر كل المناطق', icon: '🗺️', condition: (s) => s.visitedDistricts.length >= 6 },
+  { id: 'all_races', name: '🏁 بطل السباقات', desc: 'افوز بكل السباقات', icon: '🏁', condition: (s) => s.racesWon.length >= 8 }
+];
+
+// ═══════════════════════════════════════════════════════════
+// حالة اللاعب
 // ═══════════════════════════════════════════════════════════
 let player = {
-  x: 700, y: 400,
-  angle: 0,
-  speed: 0,
-  maxSpeed: 10,
-  accel: 0.18,
-  brake: 0.35,
-  turnSpeed: 0.045,
-  drift: 0,
-  w: 55, h: 90,
-  color: '#e94560',
-  color2: '#ff6b6b',
-  steerAngle: 0
+  x: 700, y: 400, angle: 0, speed: 0,
+  maxSpeed: 10, accel: 0.18, brake: 0.35, turnSpeed: 0.045,
+  drift: 0, w: 55, h: 90,
+  color: '#e94560', color2: '#ff6b6b',
+  steerAngle: 0, currentCar: 'sedan'
 };
 
 let upgrades = {
@@ -629,34 +489,284 @@ let upgrades = {
 };
 
 let gameState = {
-  mode: 'world',
-  money: 0,
-  wins: 0,
-  bestTime: null,
-  keys: {},
-  currentRace: null,
-  raceData: null,
-  camera: { x: 0, y: 0 },
-  worldStarted: false,
-  nitroActive: false,
-  nitroFuel: 0,
-  driftTrail: [],
-  cameraMode: 'cockpit', // cockpit أو topdown
-  touchButtons: { left: false, right: false, gas: false, brake: false, nitro: false }
+  mode: 'world', money: 0, wins: 0, bestTime: null,
+  keys: {}, currentRace: null, raceData: null,
+  camera: { x: 0, y: 0 }, worldStarted: false,
+  nitroActive: false, nitroFuel: 0,
+  driftTrail: [], cameraMode: 'cockpit',
+  touchButtons: { left: false, right: false, gas: false, brake: false, nitro: false },
+  ownedCars: ['sedan'],
+  ownedItems: [],
+  racesWon: [],
+  visitedDistricts: [],
+  maxSpeedReached: 0,
+  totalDriftTime: 0,
+  unlockedAchievements: [],
+  timeOfDay: 12, // 0-24 ساعة
+  weather: 'clear', // clear, rain, fog
+  weatherTimer: 0,
+  missions: [],
+  leaderboard: [],
+  hornCooldown: 0,
+  soundEnabled: true,
+  notifications: []
 };
 
 // ═══════════════════════════════════════════════════════════
-// المفاتيح (للكمبيوتر)
+// نظام الصوت (WebAudio)
+// ═══════════════════════════════════════════════════════════
+let audioCtx = null;
+function initAudio() {
+  if (audioCtx) return;
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  } catch(e) {}
+}
+
+function playSound(freq, duration, type = 'sine', volume = 0.1) {
+  if (!audioCtx || !gameState.soundEnabled) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.value = volume;
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playHorn() {
+  if (gameState.hornCooldown > 0) return;
+  gameState.hornCooldown = 30;
+  const hornType = gameState.ownedItems.find(i => i.startsWith('horn_')) || 'horn_default';
+  if (hornType === 'horn_truck') {
+    playSound(200, 0.5, 'sawtooth', 0.15);
+    playSound(150, 0.5, 'sawtooth', 0.15);
+  } else if (hornType === 'horn_f1') {
+    playSound(800, 0.3, 'square', 0.08);
+  } else {
+    playSound(400, 0.2, 'square', 0.1);
+  }
+}
+
+function playCrash() {
+  playSound(80, 0.3, 'sawtooth', 0.2);
+}
+
+// ═══════════════════════════════════════════════════════════
+// كشف المنطقة
+// ═══════════════════════════════════════════════════════════
+function getCurrentDistrict(x, y) {
+  for (const d of WORLD.districts) {
+    if (x >= d.x && x < d.x + d.w && y >= d.y && y < d.y + d.h) return d.name;
+  }
+  return 'غير معروف';
+}
+
+// ═══════════════════════════════════════════════════════════
+// المهام اليومية
+// ═══════════════════════════════════════════════════════════
+function generateMissions() {
+  const today = new Date().toDateString();
+  const saved = JSON.parse(localStorage.getItem('missionsData') || '{}');
+  if (saved.date === today && saved.missions) {
+    gameState.missions = saved.missions;
+    return;
+  }
+  
+  gameState.missions = [
+    { id: 'm1', title: '🏁 فز بسباق واحد', desc: 'افوز بسباق واحد', target: 1, progress: 0, reward: 300, type: 'wins', done: false },
+    { id: 'm2', title: '⚡ سرعة عالية', desc: 'اوصل لسرعة 200 كم/س', target: 200, progress: 0, reward: 200, type: 'speed', done: false },
+    { id: 'm3', title: '💰 اجمع 1000', desc: 'اجمع 1000 عملة', target: 1000, progress: 0, reward: 500, type: 'money', done: false },
+    { id: 'm4', title: '🏎️ دريفت', desc: 'انزلق لمدة 30 ثانية', target: 30, progress: 0, reward: 400, type: 'drift', done: false }
+  ];
+  saveMissions();
+}
+
+function saveMissions() {
+  localStorage.setItem('missionsData', JSON.stringify({
+    date: new Date().toDateString(),
+    missions: gameState.missions
+  }));
+}
+
+function updateMissions() {
+  gameState.missions.forEach(m => {
+    if (m.done) return;
+    if (m.type === 'wins' && m.progress < m.target) m.progress = Math.min(m.target, gameState.wins);
+    if (m.type === 'speed') {
+      const kmh = Math.floor(Math.abs(player.speed) * 20);
+      m.progress = Math.max(m.progress, kmh);
+      if (m.progress >= m.target) m.progress = m.target;
+    }
+    if (m.type === 'money' && m.progress < m.target) m.progress = Math.min(m.target, gameState.money);
+    if (m.type === 'drift' && player.drift > 0.4 && Math.abs(player.speed) > 5) {
+      m.progress = Math.min(m.target, m.progress + 0.02);
+    }
+    
+    if (m.progress >= m.target && !m.done) {
+      m.done = true;
+      gameState.money += m.reward;
+      showNotification(`✅ مهمة مكتملة! +${m.reward}💰`);
+      saveMissions();
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// نظام الإنجازات
+// ═══════════════════════════════════════════════════════════
+function checkAchievements() {
+  ACHIEVEMENTS.forEach(a => {
+    if (gameState.unlockedAchievements.includes(a.id)) return;
+    if (a.condition(gameState)) {
+      gameState.unlockedAchievements.push(a.id);
+      gameState.money += 500;
+      showNotification(`⭐ إنجاز جديد: ${a.name} +500💰`);
+      saveGame();
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// التنبيهات
+// ═══════════════════════════════════════════════════════════
+function showNotification(msg) {
+  const el = document.getElementById('notification');
+  el.textContent = msg;
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ═══════════════════════════════════════════════════════════
+// حفظ/تحميل
+// ═══════════════════════════════════════════════════════════
+function loadSave() {
+  try {
+    const s = JSON.parse(localStorage.getItem('dragRaceUltimate') || '{}');
+    if (s.money !== undefined) gameState.money = s.money;
+    if (s.wins !== undefined) gameState.wins = s.wins;
+    if (s.bestTime !== undefined) gameState.bestTime = s.bestTime;
+    if (s.upgrades) upgrades = { ...upgrades, ...s.upgrades };
+    if (s.ownedCars) gameState.ownedCars = s.ownedCars;
+    if (s.ownedItems) gameState.ownedItems = s.ownedItems;
+    if (s.racesWon) gameState.racesWon = s.racesWon;
+    if (s.visitedDistricts) gameState.visitedDistricts = s.visitedDistricts;
+    if (s.maxSpeedReached) gameState.maxSpeedReached = s.maxSpeedReached;
+    if (s.totalDriftTime) gameState.totalDriftTime = s.totalDriftTime;
+    if (s.unlockedAchievements) gameState.unlockedAchievements = s.unlockedAchievements;
+    if (s.leaderboard) gameState.leaderboard = s.leaderboard;
+    if (s.currentCar) player.currentCar = s.currentCar;
+  } catch(e) {}
+  
+  // تحديث السيارة الحالية
+  const car = CARS.find(c => c.id === player.currentCar) || CARS[0];
+  applyCar(car);
+  updateHUD();
+}
+
+function saveGame() {
+  localStorage.setItem('dragRaceUltimate', JSON.stringify({
+    money: gameState.money,
+    wins: gameState.wins,
+    bestTime: gameState.bestTime,
+    upgrades,
+    ownedCars: gameState.ownedCars,
+    ownedItems: gameState.ownedItems,
+    racesWon: gameState.racesWon,
+    visitedDistricts: gameState.visitedDistricts,
+    maxSpeedReached: gameState.maxSpeedReached,
+    totalDriftTime: gameState.totalDriftTime,
+    unlockedAchievements: gameState.unlockedAchievements,
+    leaderboard: gameState.leaderboard,
+    currentCar: player.currentCar
+  }));
+}
+
+function applyCar(car) {
+  player.maxSpeed = car.maxSpeed;
+  player.accel = car.accel;
+  player.brake = car.brake;
+  player.turnSpeed = car.turnSpeed;
+  // تحقق من الألوان المشتراة
+  const colorItem = gameState.ownedItems.find(i => i.startsWith('color_'));
+  if (colorItem) {
+    const shopItem = SHOP_ITEMS.find(s => s.id === colorItem);
+    if (shopItem) {
+      player.color = shopItem.value;
+      player.color2 = shopItem.value;
+    }
+  } else {
+    player.color = car.color;
+    player.color2 = car.color2;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// HUD
+// ═══════════════════════════════════════════════════════════
+function updateHUD() {
+  document.getElementById('hudMoney').textContent = Math.floor(gameState.money);
+  document.getElementById('hudWins').textContent = gameState.wins;
+  document.getElementById('hudBest').textContent = gameState.bestTime ? gameState.bestTime.toFixed(2) + 'ث' : '--';
+  const kmh = Math.floor(Math.abs(player.speed) * 20);
+  document.getElementById('spdNum').textContent = kmh;
+  document.getElementById('gearVal').textContent = player.speed > 0.5 ? 'D' : player.speed < -0.5 ? 'R' : 'N';
+  
+  // الطقس
+  const wl = document.getElementById('weatherLabel');
+  const weatherIcons = { clear: '☀️ صافي', rain: '🌧️ مطر', fog: '🌫️ ضباب', night: '🌙 ليل' };
+  let w = weatherIcons[gameState.weather] || '☀️ صافي';
+  if (gameState.timeOfDay < 6 || gameState.timeOfDay > 19) w = '🌙 ليل';
+  wl.textContent = w;
+  wl.classList.add('show');
+}
+
+// ═══════════════════════════════════════════════════════════
+// بدء اللعب
+// ═══════════════════════════════════════════════════════════
+function startWorld() {
+  initAudio();
+  document.getElementById('startScreen').style.display = 'none';
+  gameState.worldStarted = true;
+  player.x = 700; player.y = 400; player.angle = 0;
+  gameState.mode = 'world';
+  loadSave();
+  generateMissions();
+  
+  if (!localStorage.getItem('tutorialShown')) {
+    setTimeout(() => document.getElementById('tutorial').classList.add('show'), 500);
+  }
+}
+
+function closeTutorial() {
+  document.getElementById('tutorial').classList.remove('show');
+  localStorage.setItem('tutorialShown', '1');
+}
+
+function toggleCamera() {
+  const modes = ['cockpit', 'topdown', 'chase'];
+  const idx = modes.indexOf(gameState.cameraMode);
+  gameState.cameraMode = modes[(idx + 1) % modes.length];
+}
+
+// ═══════════════════════════════════════════════════════════
+// المفاتيح
 // ═══════════════════════════════════════════════════════════
 document.addEventListener('keydown', e => {
   gameState.keys[e.key.toLowerCase()] = true;
   if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault();
   if (e.key.toLowerCase() === 'e') tryInteract();
-  if (e.key === 'Escape' && gameState.mode === 'workshop') closeWorkshop();
+  if (e.key.toLowerCase() === 'h') playHorn();
+  if (e.key === 'Escape') { document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show')); }
 });
-document.addEventListener('keyup', e => {
-  gameState.keys[e.key.toLowerCase()] = false;
-});
+document.addEventListener('keyup', e => { gameState.keys[e.key.toLowerCase()] = false; });
 
 // ═══════════════════════════════════════════════════════════
 // أزرار اللمس
@@ -664,18 +774,8 @@ document.addEventListener('keyup', e => {
 function setupTouchButton(id, key) {
   const el = document.getElementById(id);
   if (!el) return;
-  
-  const start = e => {
-    e.preventDefault();
-    el.classList.add('active');
-    gameState.touchButtons[key] = true;
-  };
-  const end = e => {
-    e.preventDefault();
-    el.classList.remove('active');
-    gameState.touchButtons[key] = false;
-  };
-  
+  const start = e => { e.preventDefault(); el.classList.add('active'); gameState.touchButtons[key] = true; };
+  const end = e => { e.preventDefault(); el.classList.remove('active'); gameState.touchButtons[key] = false; };
   el.addEventListener('touchstart', start, { passive: false });
   el.addEventListener('touchend', end, { passive: false });
   el.addEventListener('touchcancel', end, { passive: false });
@@ -690,85 +790,10 @@ setupTouchButton('btnGas', 'gas');
 setupTouchButton('btnBrake', 'brake');
 setupTouchButton('btnNitro', 'nitro');
 
-document.getElementById('btnInteract').addEventListener('touchstart', e => {
-  e.preventDefault();
-  tryInteract();
-}, { passive: false });
-document.getElementById('btnInteract').addEventListener('click', e => {
-  tryInteract();
-});
-
-// ═══════════════════════════════════════════════════════════
-// حفظ/تحميل
-// ═══════════════════════════════════════════════════════════
-function loadSave() {
-  try {
-    const s = JSON.parse(localStorage.getItem('dragRaceMobile') || '{}');
-    if (s.money !== undefined) gameState.money = s.money;
-    if (s.wins !== undefined) gameState.wins = s.wins;
-    if (s.bestTime !== undefined) gameState.bestTime = s.bestTime;
-    if (s.upgrades) upgrades = { ...upgrades, ...s.upgrades };
-  } catch(e) {}
-  updateHUD();
-}
-
-function saveGame() {
-  localStorage.setItem('dragRaceMobile', JSON.stringify({
-    money: gameState.money,
-    wins: gameState.wins,
-    bestTime: gameState.bestTime,
-    upgrades
-  }));
-}
-
-// ═══════════════════════════════════════════════════════════
-// HUD
-// ═══════════════════════════════════════════════════════════
-function updateHUD() {
-  document.getElementById('hudMoney').textContent = Math.floor(gameState.money);
-  document.getElementById('hudWins').textContent = gameState.wins;
-  document.getElementById('hudBest').textContent = gameState.bestTime ? gameState.bestTime.toFixed(2) + 'ث' : '--';
-  const kmh = Math.floor(Math.abs(player.speed) * 20);
-  document.getElementById('spdNum').textContent = kmh;
-  document.getElementById('gearVal').textContent = player.speed > 0.5 ? 'D' : player.speed < -0.5 ? 'R' : 'N';
-  
-  // شريط النيترو
-  const nb = document.getElementById('nitroBar');
-  if (upgrades.nitro.level > 0) {
-    nb.classList.add('show');
-    const maxFuel = upgrades.nitro.level * 20;
-    document.getElementById('nitroFill').style.width = (gameState.nitroFuel / maxFuel * 100) + '%';
-  } else {
-    nb.classList.remove('show');
-  }
-}
-
-// ═══════════════════════════════════════════════════════════
-// بدء اللعب
-// ═══════════════════════════════════════════════════════════
-function startWorld() {
-  document.getElementById('startScreen').style.display = 'none';
-  gameState.worldStarted = true;
-  player.x = 700; player.y = 400; player.angle = 0;
-  gameState.mode = 'world';
-  loadSave();
-  
-  // إظهار التعليمات في أول مرة
-  if (!localStorage.getItem('tutorialShown')) {
-    setTimeout(() => {
-      document.getElementById('tutorial').classList.add('show');
-    }, 500);
-  }
-}
-
-function closeTutorial() {
-  document.getElementById('tutorial').classList.remove('show');
-  localStorage.setItem('tutorialShown', '1');
-}
-
-function toggleCamera() {
-  gameState.cameraMode = gameState.cameraMode === 'cockpit' ? 'topdown' : 'cockpit';
-}
+document.getElementById('btnInteract').addEventListener('touchstart', e => { e.preventDefault(); tryInteract(); }, { passive: false });
+document.getElementById('btnInteract').addEventListener('click', tryInteract);
+document.getElementById('btnHorn').addEventListener('touchstart', e => { e.preventDefault(); playHorn(); }, { passive: false });
+document.getElementById('btnHorn').addEventListener('click', playHorn);
 
 // ═══════════════════════════════════════════════════════════
 // الفيزياء
@@ -788,10 +813,17 @@ function updatePhysics() {
   const tireBoost = 1 + (upgrades.tires.level - 1) * 0.08;
   const brakeBoost = 1 + (upgrades.brakes.level - 1) * 0.15;
   
-  const maxSpeed = player.maxSpeed * engineBoost;
-  const accel = player.accel * (1 + turboBoost);
-  const turnSpeed = player.turnSpeed * tireBoost;
-  const brakeForce = player.brake * brakeBoost;
+  let maxSpeed = player.maxSpeed * engineBoost;
+  let accel = player.accel * (1 + turboBoost);
+  let turnSpeed = player.turnSpeed * tireBoost;
+  let brakeForce = player.brake * brakeBoost;
+  
+  // تأثير الطقس
+  if (gameState.weather === 'rain') {
+    maxSpeed *= 0.85;
+    turnSpeed *= 0.7;
+    brakeForce *= 0.8;
+  }
   
   // النيترو
   if (nitroPressed && upgrades.nitro.level > 0 && gameState.nitroFuel > 0) {
@@ -806,27 +838,17 @@ function updatePhysics() {
   
   const nitroBoost = gameState.nitroActive ? 1.7 : 1;
   
-  // تسريع / فرامل
-  if (gasPressed) {
-    player.speed += accel * nitroBoost;
-  } else if (brakePressed) {
-    player.speed -= brakeForce;
-  } else {
-    player.speed *= 0.97;
-  }
+  if (gasPressed) player.speed += accel * nitroBoost;
+  else if (brakePressed) player.speed -= brakeForce;
+  else player.speed *= 0.97;
   
-  // دريفت (عندما تكون سريع وتحاول الانعطاف)
   const tryingToTurn = leftPressed || rightPressed;
-  if (tryingToTurn && Math.abs(player.speed) > 5) {
-    player.drift = Math.min(1, player.drift + 0.15);
-  } else {
-    player.drift *= 0.9;
-  }
+  if (tryingToTurn && Math.abs(player.speed) > 5) player.drift = Math.min(1, player.drift + 0.15);
+  else player.drift *= 0.9;
   
   if (player.speed > maxSpeed * nitroBoost) player.speed *= 0.95;
   if (player.speed < -maxSpeed * 0.4) player.speed = -maxSpeed * 0.4;
   
-  // توجيه
   if (Math.abs(player.speed) > 0.3) {
     const direction = player.speed > 0 ? 1 : -1;
     if (leftPressed) {
@@ -840,63 +862,75 @@ function updatePhysics() {
     }
   }
   
-  // حركة
   const dx = Math.cos(player.angle) * player.speed;
   const dy = Math.sin(player.angle) * player.speed;
+  const newX = player.x + dx, newY = player.y + dy;
   
-  const newX = player.x + dx;
-  const newY = player.y + dy;
-  
-  // تصادم مع المباني
   let canMove = true;
   for (const b of WORLD.buildings) {
     if (newX > b.x - 25 && newX < b.x + b.w + 25 && newY > b.y - 25 && newY < b.y + b.h + 25) {
       const px = player.x, py = player.y;
-      if (px > b.x - 25 && px < b.x + b.w + 25 && py > b.y - 25 && py < b.y + b.h + 25) {
-        // كان داخل مبنى أصلاً
-      } else {
+      if (px > b.x - 25 && px < b.x + b.w + 25 && py > b.y - 25 && py < b.y + b.h + 25) {}
+      else {
         canMove = false;
+        if (Math.abs(player.speed) > 3) playCrash();
         player.speed *= 0.2;
         break;
       }
     }
   }
   
-  if (canMove) {
-    player.x = newX;
-    player.y = newY;
-  }
-  
-  // حدود
+  if (canMove) { player.x = newX; player.y = newY; }
   player.x = Math.max(50, Math.min(WORLD.width - 50, player.x));
   player.y = Math.max(50, Math.min(WORLD.height - 50, player.y));
   
-  // أثر الدريفت
+  // إحصائيات
+  const kmh = Math.floor(Math.abs(player.speed) * 20);
+  if (kmh > gameState.maxSpeedReached) gameState.maxSpeedReached = kmh;
+  
   if (player.drift > 0.4 && Math.abs(player.speed) > 5) {
-    gameState.driftTrail.push({
-      x: player.x, y: player.y,
-      angle: player.angle,
-      life: 25, alpha: 0.6
-    });
+    gameState.totalDriftTime += 0.02;
+    gameState.driftTrail.push({ x: player.x, y: player.y, angle: player.angle, life: 25, alpha: 0.6 });
     if (gameState.driftTrail.length > 80) gameState.driftTrail.shift();
+  }
+  
+  // المنطقة
+  const district = getCurrentDistrict(player.x, player.y);
+  if (district && !gameState.visitedDistricts.includes(district)) {
+    gameState.visitedDistricts.push(district);
   }
   
   // كاميرا
   gameState.camera.x = player.x - W / 2;
   gameState.camera.y = player.y - H / 2;
+  
+  // المؤقتات
+  if (gameState.hornCooldown > 0) gameState.hornCooldown--;
+  
+  // الوقت والطقس
+  gameState.timeOfDay += 0.001;
+  if (gameState.timeOfDay >= 24) gameState.timeOfDay -= 24;
+  gameState.weatherTimer += 0.01;
+  if (gameState.weatherTimer > 100) {
+    gameState.weatherTimer = 0;
+    const r = Math.random();
+    if (r < 0.6) gameState.weather = 'clear';
+    else if (r < 0.8) gameState.weather = 'rain';
+    else gameState.weather = 'fog';
+  }
 }
 
 // ═══════════════════════════════════════════════════════════
 // التفاعل
 // ═══════════════════════════════════════════════════════════
 function tryInteract() {
-  if (gameState.mode === 'race' || gameState.mode === 'workshop') return;
+  if (gameState.mode === 'race' || document.querySelector('.modal.show')) return;
   
   const px = player.x, py = player.y;
   
   for (const w of WORLD.workshops) {
     if (Math.hypot(px - w.x, py - w.y) < w.r + 80) {
-      openWorkshop();
+      openModal('workshop');
       return;
     }
   }
@@ -910,24 +944,38 @@ function tryInteract() {
 }
 
 // ═══════════════════════════════════════════════════════════
+// فتح/إغلاق النوافذ
+// ═══════════════════════════════════════════════════════════
+function openModal(id) {
+  document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show'));
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  
+  if (id === 'workshop') renderWorkshop();
+  if (id === 'garage') renderGarage();
+  if (id === 'shop') renderShop();
+  if (id === 'missions') renderMissions();
+  if (id === 'leaderboard') renderLeaderboard();
+  if (id === 'achievements') renderAchievements();
+  
+  modal.classList.add('show');
+  gameState.mode = 'modal';
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+  gameState.mode = 'world';
+  saveGame();
+  updateHUD();
+}
+
+// ═══════════════════════════════════════════════════════════
 // الورشة
 // ═══════════════════════════════════════════════════════════
-function openWorkshop() {
-  gameState.mode = 'workshop';
-  renderWorkshop();
-  document.getElementById('workshop').classList.add('show');
-  document.getElementById('wsMoney').textContent = Math.floor(gameState.money);
-}
-
-function closeWorkshop() {
-  gameState.mode = 'world';
-  document.getElementById('workshop').classList.remove('show');
-  saveGame();
-}
-
 function renderWorkshop() {
   const grid = document.getElementById('wsGrid');
   grid.innerHTML = '';
+  document.getElementById('wsMoney').textContent = Math.floor(gameState.money);
   for (const key in upgrades) {
     const u = upgrades[key];
     const canBuy = gameState.money >= u.cost && u.level < u.max;
@@ -954,9 +1002,159 @@ function buyUpgrade(key) {
     u.cost = Math.floor(u.cost * 1.6);
     saveGame();
     renderWorkshop();
-    document.getElementById('wsMoney').textContent = Math.floor(gameState.money);
     updateHUD();
   }
+}
+
+// ═══════════════════════════════════════════════════════════
+// الكراج
+// ═══════════════════════════════════════════════════════════
+function renderGarage() {
+  const grid = document.getElementById('grCars');
+  grid.innerHTML = '';
+  document.getElementById('grMoney').textContent = Math.floor(gameState.money);
+  
+  CARS.forEach(car => {
+    const owned = gameState.ownedCars.includes(car.id);
+    const selected = player.currentCar === car.id;
+    const div = document.createElement('div');
+    div.className = `car-card ${selected ? 'selected' : ''} ${!owned ? 'locked' : ''}`;
+    div.innerHTML = `
+      <div class="car-emoji">${car.emoji}</div>
+      <div class="car-name">${car.name}</div>
+      <div class="car-stat">سرعة: ${car.maxSpeed}/20</div>
+      <div class="car-stat">تسارع: ${Math.round(car.accel * 100)}</div>
+      <div class="car-price">${owned ? (selected ? '✅ مختار' : 'اضغط للاختيار') : `${car.price}💰`}</div>
+    `;
+    div.onclick = () => {
+      if (!owned) {
+        if (gameState.money >= car.price) {
+          gameState.money -= car.price;
+          gameState.ownedCars.push(car.id);
+          player.currentCar = car.id;
+          applyCar(car);
+          saveGame();
+          showNotification(`🚗 اشتريت ${car.name}!`);
+          renderGarage();
+          updateHUD();
+        } else {
+          showNotification(`❌ تحتاج ${car.price - gameState.money}💰`);
+        }
+      } else {
+        player.currentCar = car.id;
+        applyCar(car);
+        saveGame();
+        renderGarage();
+        showNotification(`✅ اخترت ${car.name}`);
+      }
+    };
+    grid.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// المتجر
+// ═══════════════════════════════════════════════════════════
+function renderShop() {
+  const grid = document.getElementById('shGrid');
+  grid.innerHTML = '';
+  document.getElementById('shMoney').textContent = Math.floor(gameState.money);
+  
+  SHOP_ITEMS.forEach(item => {
+    const owned = gameState.ownedItems.includes(item.id);
+    const canBuy = gameState.money >= item.price && !owned;
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <div class="info">
+        <div class="name">${item.name}</div>
+        <div class="desc">${item.desc}</div>
+      </div>
+      <div style="text-align:left">
+        <div class="price">${owned ? '✅' : `${item.price}💰`}</div>
+        ${owned ? '' : `<button ${canBuy ? '' : 'disabled'} onclick="buyShopItem('${item.id}')">شراء</button>`}
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function buyShopItem(id) {
+  const item = SHOP_ITEMS.find(i => i.id === id);
+  if (!item || gameState.money < item.price || gameState.ownedItems.includes(id)) return;
+  
+  gameState.money -= item.price;
+  gameState.ownedItems.push(id);
+  
+  // إذا كان لون، نطبقه فوراً
+  if (item.type === 'color') {
+    player.color = item.value;
+    player.color2 = item.value;
+  }
+  
+  saveGame();
+  renderShop();
+  updateHUD();
+  showNotification(`✅ اشتريت ${item.name}`);
+}
+
+// ═══════════════════════════════════════════════════════════
+// المهام
+// ═══════════════════════════════════════════════════════════
+function renderMissions() {
+  const list = document.getElementById('msList');
+  list.innerHTML = '';
+  if (gameState.missions.length === 0) generateMissions();
+  
+  gameState.missions.forEach(m => {
+    const pct = Math.min(100, (m.progress / m.target) * 100);
+    const div = document.createElement('div');
+    div.className = 'mission';
+    div.innerHTML = `
+      <div class="title">${m.title}</div>
+      <div class="desc">${m.desc}</div>
+      <div class="progress"><div class="fill" style="width:${pct}%"></div></div>
+      <div class="reward">${m.done ? '<span class="done">✅ مكتمل</span>' : `التقدم: ${Math.floor(m.progress)}/${m.target} - الجائزة: ${m.reward}💰`}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// جدول الأسرع
+// ═══════════════════════════════════════════════════════════
+function renderLeaderboard() {
+  const table = document.getElementById('lbTable');
+  let html = '<tr><th>#</th><th>السباق</th><th>الوقت</th></tr>';
+  if (gameState.leaderboard.length === 0) {
+    html += '<tr><td colspan="3" style="text-align:center;color:#aaa">لا توجد أوقات بعد</td></tr>';
+  } else {
+    gameState.leaderboard.sort((a, b) => a.time - b.time).slice(0, 10).forEach((entry, i) => {
+      html += `<tr class="${i === 0 ? 'gold' : ''}"><td>${i + 1}</td><td>${entry.raceName}</td><td>${entry.time.toFixed(2)}ث</td></tr>`;
+    });
+  }
+  table.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════
+// الإنجازات
+// ═══════════════════════════════════════════════════════════
+function renderAchievements() {
+  const list = document.getElementById('achList');
+  list.innerHTML = '';
+  ACHIEVEMENTS.forEach(a => {
+    const unlocked = gameState.unlockedAchievements.includes(a.id);
+    const div = document.createElement('div');
+    div.className = `ach ${unlocked ? 'unlocked' : 'locked'}`;
+    div.innerHTML = `
+      <div class="icon">${unlocked ? a.icon : '🔒'}</div>
+      <div class="info">
+        <div class="name">${a.name}</div>
+        <div class="desc">${a.desc}</div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -966,24 +1164,16 @@ function startRace(race) {
   gameState.mode = 'race';
   gameState.currentRace = race;
   gameState.raceData = {
-    startTime: performance.now(),
-    finished: false,
-    playerProgress: 0,
-    opponentProgress: 0,
-    opponentX: race.startX,
-    opponentY: race.startY,
-    playerTime: null,
-    opponentTime: null
+    startTime: performance.now(), finished: false,
+    playerProgress: 0, opponentProgress: 0,
+    opponentX: race.startX, opponentY: race.startY,
+    playerTime: null, opponentTime: null
   };
   
   if (race.dir === 'horizontal') {
-    player.x = race.startX - 50;
-    player.y = race.startY - 30;
-    player.angle = 0;
+    player.x = race.startX - 50; player.y = race.startY - 30; player.angle = 0;
   } else {
-    player.x = race.startX - 30;
-    player.y = race.startY + 50;
-    player.angle = -Math.PI / 2;
+    player.x = race.startX - 30; player.y = race.startY + 50; player.angle = -Math.PI / 2;
   }
   player.speed = 0;
   
@@ -1018,20 +1208,13 @@ function updateRace() {
   document.getElementById('p1Pos').textContent = Math.floor(rd.playerProgress) + '%';
   document.getElementById('p2Pos').textContent = Math.floor(rd.opponentProgress) + '%';
   
-  // حركة الخصم
-  const oppSpeed = race.opponentSpeed;
-  if (race.dir === 'horizontal') {
-    rd.opponentX += oppSpeed;
-  } else {
-    rd.opponentY -= oppSpeed;
-  }
+  // الخصم بـ AI بسيط
+  const oppSpeed = race.oppSpd * (1 + Math.random() * 0.1 - 0.05);
+  if (race.dir === 'horizontal') rd.opponentX += oppSpeed;
+  else rd.opponentY -= oppSpeed;
   
-  if (rd.playerProgress >= 100 && !rd.playerTime) {
-    rd.playerTime = elapsed;
-  }
-  if (rd.opponentProgress >= 100 && !rd.opponentTime) {
-    rd.opponentTime = elapsed;
-  }
+  if (rd.playerProgress >= 100 && !rd.playerTime) rd.playerTime = elapsed;
+  if (rd.opponentProgress >= 100 && !rd.opponentTime) rd.opponentTime = elapsed;
   
   if (rd.playerTime && rd.opponentTime) {
     rd.finished = true;
@@ -1046,28 +1229,31 @@ function endRace(won) {
   if (won) {
     gameState.money += race.reward;
     gameState.wins++;
-    if (!gameState.bestTime || rd.playerTime < gameState.bestTime) {
-      gameState.bestTime = rd.playerTime;
-    }
+    if (!gameState.bestTime || rd.playerTime < gameState.bestTime) gameState.bestTime = rd.playerTime;
+    if (!gameState.racesWon.includes(race.id)) gameState.racesWon.push(race.id);
+    
+    // إضافة لجدول الأسرع
+    gameState.leaderboard.push({ raceName: race.name, time: rd.playerTime, date: Date.now() });
+    if (gameState.leaderboard.length > 50) gameState.leaderboard.shift();
+    
     document.getElementById('resTitle').textContent = '🏆 فزت!';
     document.getElementById('resTitle').style.color = '#00ff88';
-    document.getElementById('resMsg').innerHTML = `
-      الوقت: <b>${rd.playerTime.toFixed(2)} ثانية</b><br>
-      ربحت: <b>${race.reward} 💰</b>
-    `;
+    document.getElementById('resMsg').innerHTML = `الوقت: <b>${rd.playerTime.toFixed(2)} ثانية</b><br>ربحت: <b>${race.reward} 💰</b>`;
+    
+    // تحديث المهام
+    const mw = gameState.missions.find(m => m.type === 'wins');
+    if (mw && !mw.done) { mw.progress = Math.min(mw.target, mw.progress + 1); saveMissions(); }
   } else {
     document.getElementById('resTitle').textContent = '💔 خسرت!';
     document.getElementById('resTitle').style.color = '#e94560';
-    document.getElementById('resMsg').innerHTML = `
-      وقت الخصم: <b>${rd.opponentTime.toFixed(2)} ثانية</b><br>
-      حاول مرة أخرى بعد ترقية سيارتك!
-    `;
+    document.getElementById('resMsg').innerHTML = `وقت الخصم: <b>${rd.opponentTime.toFixed(2)} ثانية</b><br>حاول مرة أخرى!`;
   }
   
   document.getElementById('result').classList.add('show');
   document.getElementById('raceHUD').classList.remove('show');
   saveGame();
   updateHUD();
+  checkAchievements();
 }
 
 function closeResult() {
@@ -1079,20 +1265,21 @@ function closeResult() {
 }
 
 // ═══════════════════════════════════════════════════════════
-// رسم المنظور العلوي (topdown)
+// الرسم - Topdown
 // ═══════════════════════════════════════════════════════════
 function drawTopdown() {
   const cam = gameState.camera;
+  const isNight = gameState.timeOfDay < 6 || gameState.timeOfDay > 19;
   
   // خلفية
-  ctx.fillStyle = '#1a3a1a';
+  ctx.fillStyle = isNight ? '#0a1a0a' : '#1a3a1a';
   ctx.fillRect(0, 0, W, H);
   
   // حدائق
   for (const g of WORLD.grass) {
     const sx = g.x - cam.x, sy = g.y - cam.y;
     if (sx + g.w < 0 || sx > W || sy + g.h < 0 || sy > H) continue;
-    ctx.fillStyle = '#2d5a2d';
+    ctx.fillStyle = isNight ? '#1a3a1a' : '#2d5a2d';
     ctx.fillRect(sx, sy, g.w, g.h);
   }
   
@@ -1101,15 +1288,12 @@ function drawTopdown() {
     const lx = WORLD.lake.x - cam.x, ly = WORLD.lake.y - cam.y;
     if (lx + WORLD.lake.r > 0 && lx - WORLD.lake.r < W && ly + WORLD.lake.r > 0 && ly - WORLD.lake.r < H) {
       const grad = ctx.createRadialGradient(lx, ly, 10, lx, ly, WORLD.lake.r);
-      grad.addColorStop(0, '#4ecdc4');
-      grad.addColorStop(1, '#1a6b6b');
+      grad.addColorStop(0, isNight ? '#2a6a6a' : '#4ecdc4');
+      grad.addColorStop(1, isNight ? '#0a3a3a' : '#1a6b6b');
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(lx, ly, WORLD.lake.r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#2d8a8a';
-      ctx.lineWidth = 4;
-      ctx.stroke();
     }
   }
   
@@ -1117,31 +1301,19 @@ function drawTopdown() {
   for (const r of WORLD.roads) {
     const sx = r.x - cam.x, sy = r.y - cam.y;
     if (sx + r.w < 0 || sx > W || sy + r.h < 0 || sy > H) continue;
-    ctx.fillStyle = '#2c2c3e';
+    ctx.fillStyle = isNight ? '#1a1a2e' : '#2c2c3e';
     ctx.fillRect(sx, sy, r.w, r.h);
     
-    // حواف
     ctx.fillStyle = '#e94560';
-    if (r.horizontal) {
-      ctx.fillRect(sx, sy, r.w, 5);
-      ctx.fillRect(sx, sy + r.h - 5, r.w, 5);
-    } else {
-      ctx.fillRect(sx, sy, 5, r.h);
-      ctx.fillRect(sx + r.w - 5, sy, 5, r.h);
-    }
+    if (r.horizontal) { ctx.fillRect(sx, sy, r.w, 5); ctx.fillRect(sx, sy + r.h - 5, r.w, 5); }
+    else { ctx.fillRect(sx, sy, 5, r.h); ctx.fillRect(sx + r.w - 5, sy, 5, r.h); }
     
-    // خطوط وسط
     ctx.strokeStyle = '#ffd700';
     ctx.lineWidth = 4;
     ctx.setLineDash([40, 40]);
     ctx.beginPath();
-    if (r.horizontal) {
-      ctx.moveTo(sx, sy + r.h/2);
-      ctx.lineTo(sx + r.w, sy + r.h/2);
-    } else {
-      ctx.moveTo(sx + r.w/2, sy);
-      ctx.lineTo(sx + r.w/2, sy + r.h);
-    }
+    if (r.horizontal) { ctx.moveTo(sx, sy + r.h/2); ctx.lineTo(sx + r.w, sy + r.h/2); }
+    else { ctx.moveTo(sx + r.w/2, sy); ctx.lineTo(sx + r.w/2, sy + r.h); }
     ctx.stroke();
     ctx.setLineDash([]);
   }
@@ -1150,22 +1322,13 @@ function drawTopdown() {
   for (const b of WORLD.buildings) {
     const sx = b.x - cam.x, sy = b.y - cam.y;
     if (sx + b.w < 0 || sx > W || sy + b.h < 0 || sy > H) continue;
-    
     ctx.fillStyle = 'rgba(0,0,0,0.5)';
     ctx.fillRect(sx + 8, sy + 8, b.w, b.h);
-    
     ctx.fillStyle = b.color;
     ctx.fillRect(sx, sy, b.w, b.h);
-    
-    if (b.roof) {
-      ctx.fillStyle = 'rgba(0,0,0,0.3)';
-      ctx.fillRect(sx + 10, sy + 10, b.w - 20, b.h - 20);
-    }
-    
     if (b.windows) {
-      ctx.fillStyle = '#ffd700';
-      const cols = Math.floor(b.w / 30);
-      const rows = Math.floor(b.h / 30);
+      ctx.fillStyle = isNight ? '#ffff88' : '#ffd700';
+      const cols = Math.floor(b.w / 30), rows = Math.floor(b.h / 30);
       for (let i = 0; i < cols; i++) {
         for (let j = 0; j < rows; j++) {
           if ((i + j) % 3 === 0) continue;
@@ -1180,79 +1343,59 @@ function drawTopdown() {
     const sx = t.x - cam.x, sy = t.y - cam.y;
     if (sx + 60 < 0 || sx - 60 > W || sy + 60 < 0 || sy - 60 > H) continue;
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
-    ctx.beginPath();
-    ctx.arc(sx + 8, sy + 8, t.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#2d5a2d';
-    ctx.beginPath();
-    ctx.arc(sx, sy, t.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#3a7a3a';
-    ctx.beginPath();
-    ctx.arc(sx - t.r*0.3, sy - t.r*0.3, t.r*0.6, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(sx + 8, sy + 8, t.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = isNight ? '#1a3a1a' : '#2d5a2d';
+    ctx.beginPath(); ctx.arc(sx, sy, t.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = isNight ? '#2a4a2a' : '#3a7a3a';
+    ctx.beginPath(); ctx.arc(sx - t.r*0.3, sy - t.r*0.3, t.r*0.6, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#5a3a1a';
     ctx.fillRect(sx - 5, sy + t.r - 5, 10, 20);
+  }
+  
+  // أعمدة إنارة (في الليل)
+  if (isNight) {
+    for (const sl of WORLD.streetLights) {
+      const sx = sl.x - cam.x, sy = sl.y - cam.y;
+      if (sx < -50 || sx > W + 50 || sy < -50 || sy > H + 50) continue;
+      const grad = ctx.createRadialGradient(sx, sy, 0, sx, sy, 60);
+      grad.addColorStop(0, 'rgba(255,255,136,0.6)');
+      grad.addColorStop(1, 'rgba(255,255,136,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(sx, sy, 60, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffff88';
+      ctx.beginPath(); ctx.arc(sx, sy, 5, 0, Math.PI * 2); ctx.fill();
+    }
   }
   
   // ورشة
   for (const w of WORLD.workshops) {
     const sx = w.x - cam.x, sy = w.y - cam.y;
     if (sx + 100 < 0 || sx - 100 > W || sy + 100 < 0 || sy - 100 > H) continue;
-    
     ctx.fillStyle = 'rgba(233,69,96,0.3)';
-    ctx.beginPath();
-    ctx.arc(sx, sy, w.r + 20, 0, Math.PI * 2);
-    ctx.fill();
-    
+    ctx.beginPath(); ctx.arc(sx, sy, w.r + 20, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = w.color;
-    ctx.beginPath();
-    ctx.arc(sx, sy, w.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#ffd700';
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 40px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.beginPath(); ctx.arc(sx, sy, w.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 40px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('🔧', sx, sy + 5);
-    
-    ctx.fillStyle = '#ffd700';
-    ctx.font = 'bold 14px sans-serif';
-    ctx.fillText('ورشة', sx, sy + w.r + 20);
   }
   
   // خطوط سباق
   for (const r of WORLD.races) {
     const sx = r.startX - cam.x, sy = r.startY - cam.y;
     if (sx + 200 < 0 || sx - 200 > W || sy + 200 < 0 || sy - 200 > H) continue;
-    
-    ctx.strokeStyle = '#00ff88';
-    ctx.lineWidth = 4;
-    ctx.setLineDash([10, 10]);
-    ctx.beginPath();
-    ctx.arc(sx, sy, 80, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.strokeStyle = '#00ff88'; ctx.lineWidth = 4; ctx.setLineDash([10, 10]);
+    ctx.beginPath(); ctx.arc(sx, sy, 80, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
-    
     ctx.fillStyle = 'rgba(0,255,136,0.2)';
-    ctx.beginPath();
-    ctx.arc(sx, sy, 50, 0, Math.PI * 2);
-    ctx.fill();
-    
-    ctx.fillStyle = '#00ff88';
-    ctx.font = 'bold 40px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.beginPath(); ctx.arc(sx, sy, 50, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#00ff88'; ctx.font = 'bold 40px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('🏁', sx, sy + 2);
-    
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 13px sans-serif';
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif';
     ctx.fillText(r.name, sx, sy - 70);
-    ctx.fillStyle = '#ffd700';
-    ctx.font = '11px sans-serif';
+    ctx.fillStyle = '#ffd700'; ctx.font = '11px sans-serif';
     ctx.fillText(`${r.diff} - ${r.reward}💰`, sx, sy - 55);
   }
   
@@ -1261,9 +1404,7 @@ function drawTopdown() {
     const d = gameState.driftTrail[i];
     const sx = d.x - cam.x, sy = d.y - cam.y;
     ctx.fillStyle = `rgba(255,100,100,${d.alpha * (d.life/25)})`;
-    ctx.beginPath();
-    ctx.arc(sx, sy, 6, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(sx, sy, 6, 0, Math.PI * 2); ctx.fill();
     d.life--;
     if (d.life <= 0) gameState.driftTrail.splice(i, 1);
   }
@@ -1276,8 +1417,10 @@ function drawTopdown() {
   }
   
   // اللاعب
-  const psx = player.x - cam.x, psy = player.y - cam.y;
-  drawCarTopdown(psx, psy, player.angle, player.color, player.color2, true);
+  drawCarTopdown(player.x - cam.x, player.y - cam.y, player.angle, player.color, player.color2, true);
+  
+  // طبقة الطقس
+  drawWeather();
 }
 
 function drawCarTopdown(x, y, angle, color, color2, isPlayer) {
@@ -1289,22 +1432,14 @@ function drawCarTopdown(x, y, angle, color, color2, isPlayer) {
   ctx.fillRect(-player.w/2 + 5, -player.h/2 + 5, player.w, player.h);
   
   const grad = ctx.createLinearGradient(-player.w/2, -player.h/2, player.w/2, player.h/2);
-  grad.addColorStop(0, color);
-  grad.addColorStop(1, color2);
+  grad.addColorStop(0, color); grad.addColorStop(1, color2);
   ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.roundRect(-player.w/2, -player.h/2, player.w, player.h, 8);
-  ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-player.w/2, -player.h/2, player.w, player.h, 8); ctx.fill();
   
   ctx.fillStyle = '#4ecdc4';
-  ctx.beginPath();
-  ctx.roundRect(-player.w/2 + 8, -player.h/2 + 10, player.w - 16, 20, 4);
-  ctx.fill();
-  
+  ctx.beginPath(); ctx.roundRect(-player.w/2 + 8, -player.h/2 + 10, player.w - 16, 20, 4); ctx.fill();
   ctx.fillStyle = '#2c3e50';
-  ctx.beginPath();
-  ctx.roundRect(-player.w/2 + 10, player.h/2 - 28, player.w - 20, 15, 3);
-  ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-player.w/2 + 10, player.h/2 - 28, player.w - 20, 15, 3); ctx.fill();
   
   ctx.fillStyle = '#111';
   ctx.fillRect(-player.w/2 - 5, -player.h/2 + 12, 8, 18);
@@ -1333,70 +1468,87 @@ function drawCarTopdown(x, y, angle, color, color2, isPlayer) {
 }
 
 // ═══════════════════════════════════════════════════════════
-// رسم المنظور داخل السيارة (Cockpit View) - منظور ثلاثي الأبعاد وهمي
+// الرسم - Cockpit (داخل السيارة)
 // ═══════════════════════════════════════════════════════════
 function drawCockpit() {
   const cam = gameState.camera;
-  const horizon = H * 0.45; // خط الأفق
+  const horizon = H * 0.45;
+  const isNight = gameState.timeOfDay < 6 || gameState.timeOfDay > 19;
   
-  // ═══ السماء ═══
+  // السماء
   const skyGrad = ctx.createLinearGradient(0, 0, 0, horizon);
-  skyGrad.addColorStop(0, '#0a0a2e');
-  skyGrad.addColorStop(0.5, '#1a1a4e');
-  skyGrad.addColorStop(1, '#4a4a8e');
+  if (isNight) {
+    skyGrad.addColorStop(0, '#000010');
+    skyGrad.addColorStop(0.5, '#0a0a2e');
+    skyGrad.addColorStop(1, '#1a1a4e');
+  } else {
+    skyGrad.addColorStop(0, '#4a90e2');
+    skyGrad.addColorStop(0.5, '#87ceeb');
+    skyGrad.addColorStop(1, '#b0e0ff');
+  }
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, W, horizon);
   
-  // نجوم
-  ctx.fillStyle = 'rgba(255,255,255,0.6)';
-  for (let i = 0; i < 40; i++) {
-    const sx = (i * 137.5 + cam.x * 0.02) % W;
-    const sy = (i * 73.1) % horizon;
-    ctx.fillRect(sx, sy, 2, 2);
+  // نجوم في الليل
+  if (isNight) {
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    for (let i = 0; i < 60; i++) {
+      const sx = (i * 137.5 + cam.x * 0.02) % W;
+      const sy = (i * 73.1) % horizon;
+      ctx.fillRect(sx, sy, 2, 2);
+    }
   }
   
-  // ═══ الأرض ═══
+  // شمس في النهار
+  if (!isNight) {
+    const sunX = W * 0.8;
+    const sunY = horizon * 0.3;
+    const sunGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 60);
+    sunGrad.addColorStop(0, 'rgba(255,255,200,1)');
+    sunGrad.addColorStop(1, 'rgba(255,255,200,0)');
+    ctx.fillStyle = sunGrad;
+    ctx.beginPath(); ctx.arc(sunX, sunY, 60, 0, Math.PI * 2); ctx.fill();
+  }
+  
+  // الأرض
   const groundGrad = ctx.createLinearGradient(0, horizon, 0, H);
-  groundGrad.addColorStop(0, '#1a3a1a');
-  groundGrad.addColorStop(1, '#0a2a0a');
+  groundGrad.addColorStop(0, isNight ? '#0a1a0a' : '#1a3a1a');
+  groundGrad.addColorStop(1, isNight ? '#051005' : '#0a2a0a');
   ctx.fillStyle = groundGrad;
   ctx.fillRect(0, horizon, W, H - horizon);
   
-  // ═══ حساب منظور الشارع ═══
-  // نحول الشارع (خط مستقيم أمام اللاعب) إلى شكل شبه منحرف
-  const roadCenterX = W / 2;
-  const roadWidthTop = W * 0.08;  // عرض الشارع عند الأفق
-  const roadWidthBottom = W * 1.2; // عرض الشارع في الأسفل
-  const vpX = roadCenterX; // نقطة التلاشي
+  // الطريق (منظور)
+  const vpX = W / 2;
+  const roadTop = W * 0.08;
+  const roadBottom = W * 1.2;
   
-  // الشارع (شبه منحرف)
-  ctx.fillStyle = '#2c2c3e';
+  ctx.fillStyle = isNight ? '#1a1a2e' : '#2c2c3e';
   ctx.beginPath();
-  ctx.moveTo(vpX - roadWidthTop/2, horizon);
-  ctx.lineTo(vpX + roadWidthTop/2, horizon);
-  ctx.lineTo(W + roadWidthBottom/2, H);
-  ctx.lineTo(-roadWidthBottom/2, H);
+  ctx.moveTo(vpX - roadTop/2, horizon);
+  ctx.lineTo(vpX + roadTop/2, horizon);
+  ctx.lineTo(W + roadBottom/2, H);
+  ctx.lineTo(-roadBottom/2, H);
   ctx.closePath();
   ctx.fill();
   
-  // حواف الشارع
+  // حواف الطريق
   ctx.fillStyle = '#e94560';
   ctx.beginPath();
-  ctx.moveTo(vpX - roadWidthTop/2, horizon);
-  ctx.lineTo(vpX - roadWidthTop/2 - 4, horizon);
-  ctx.lineTo(-roadWidthBottom/2 - 20, H);
-  ctx.lineTo(-roadWidthBottom/2, H);
+  ctx.moveTo(vpX - roadTop/2, horizon);
+  ctx.lineTo(vpX - roadTop/2 - 4, horizon);
+  ctx.lineTo(-roadBottom/2 - 20, H);
+  ctx.lineTo(-roadBottom/2, H);
   ctx.closePath();
   ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(vpX + roadWidthTop/2, horizon);
-  ctx.lineTo(vpX + roadWidthTop/2 + 4, horizon);
-  ctx.lineTo(W + roadWidthBottom/2 + 20, H);
-  ctx.lineTo(W + roadWidthBottom/2, H);
+  ctx.moveTo(vpX + roadTop/2, horizon);
+  ctx.lineTo(vpX + roadTop/2 + 4, horizon);
+  ctx.lineTo(W + roadBottom/2 + 20, H);
+  ctx.lineTo(W + roadBottom/2, H);
   ctx.closePath();
   ctx.fill();
   
-  // خطوط منتصف الشارع (متقطعة متحركة)
+  // خطوط منتصف الطريق
   const offset = (cam.y * 0.5) % 60;
   ctx.fillStyle = '#ffd700';
   for (let i = 0; i < 15; i++) {
@@ -1404,60 +1556,45 @@ function drawCockpit() {
     if (t > 1) continue;
     const y1 = horizon + (H - horizon) * t;
     const y2 = horizon + (H - horizon) * (t + 0.04);
-    const w1 = roadWidthTop + (roadWidthBottom - roadWidthTop) * t;
-    const w2 = roadWidthTop + (roadWidthBottom - roadWidthTop) * (t + 0.04);
-    const x1 = vpX - 2 + (roadWidthTop/2 + (roadWidthBottom/2 - roadWidthTop/2) * t) * 0;
+    const w1 = roadTop + (roadBottom - roadTop) * t;
     ctx.fillRect(vpX - w1/30, y1, w1/15, y2 - y1);
   }
   
-  // ═══ رسم المباني على الجانبين (بمنظور) ═══
+  // مبانٍ بمنظور
   for (const b of WORLD.buildings) {
-    // نحسب موقع المبنى بالنسبة للاعب
     const dx = b.x - player.x;
     const dy = b.y - player.y;
-    
-    // تحويل إلى إحداثيات محلية (اللاعب في المركز)
     const cos = Math.cos(-player.angle);
     const sin = Math.sin(-player.angle);
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
-    
-    // فقط المباني أمام اللاعب
     if (localY < 0 || localY > 800) continue;
     if (Math.abs(localX) > 600) continue;
     
-    // حساب حجم المبنى على الشاشة
     const scale = 300 / localY;
     const screenX = W / 2 + localX * scale;
     const screenY = horizon - (b.height || 150) * scale * 0.5;
     const screenW = b.w * scale * 0.5;
     const screenH = (b.height || 150) * scale * 0.5 + (H - horizon) * 0.3 * scale;
-    
     if (screenX + screenW < 0 || screenX - screenW > W) continue;
     
-    // جسم المبنى
     ctx.fillStyle = b.color;
     ctx.fillRect(screenX - screenW/2, horizon - screenH, screenW, screenH);
     
-    // نوافذ
     if (b.windows) {
-      ctx.fillStyle = '#ffd700';
+      ctx.fillStyle = isNight ? '#ffff88' : '#ffd700';
       const cols = Math.floor(screenW / 12);
       const rows = Math.floor(screenH / 12);
       for (let i = 0; i < cols; i++) {
         for (let j = 0; j < rows; j++) {
           if ((i + j) % 3 === 0) continue;
-          ctx.fillRect(
-            screenX - screenW/2 + 5 + i * 12,
-            horizon - screenH + 5 + j * 12,
-            6, 8
-          );
+          ctx.fillRect(screenX - screenW/2 + 5 + i * 12, horizon - screenH + 5 + j * 12, 6, 8);
         }
       }
     }
   }
   
-  // ═══ رسم أعمدة الإنارة (بمنظور) ═══
+  // أعمدة إنارة
   for (const sl of WORLD.streetLights) {
     const dx = sl.x - player.x;
     const dy = sl.y - player.y;
@@ -1465,297 +1602,333 @@ function drawCockpit() {
     const sin = Math.sin(-player.angle);
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
-    
     if (localY < 0 || localY > 500) continue;
     if (Math.abs(localX) > 300) continue;
-    
     const scale = 250 / localY;
     const screenX = W / 2 + localX * scale;
     const poleH = 100 * scale;
     const screenY = horizon - poleH;
     
-    // عمود
     ctx.fillStyle = '#444';
     ctx.fillRect(screenX - 2, screenY, 4, poleH);
-    
-    // ضوء
     ctx.fillStyle = '#ffff88';
-    ctx.beginPath();
-    ctx.arc(screenX, screenY, 8 * scale, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(screenX, screenY, 8 * scale, 0, Math.PI * 2); ctx.fill();
     
-    // هالة
     const glowGrad = ctx.createRadialGradient(screenX, screenY, 0, screenX, screenY, 30 * scale);
     glowGrad.addColorStop(0, 'rgba(255,255,136,0.5)');
     glowGrad.addColorStop(1, 'rgba(255,255,136,0)');
     ctx.fillStyle = glowGrad;
-    ctx.beginPath();
-    ctx.arc(screenX, screenY, 30 * scale, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(screenX, screenY, 30 * scale, 0, Math.PI * 2); ctx.fill();
   }
   
-  // ═══ رسم الورشة والسباقات (أيقونات عائمة) ═══
+  // الورشة
   for (const w of WORLD.workshops) {
-    const dx = w.x - player.x;
-    const dy = w.y - player.y;
-    const cos = Math.cos(-player.angle);
-    const sin = Math.sin(-player.angle);
+    const dx = w.x - player.x, dy = w.y - player.y;
+    const cos = Math.cos(-player.angle), sin = Math.sin(-player.angle);
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
-    
     if (localY < 50 || localY > 1000) continue;
     if (Math.abs(localX) > 800) continue;
-    
     const scale = 300 / localY;
     const screenX = W / 2 + localX * scale;
     const screenY = horizon - 80 * scale;
     const iconSize = Math.max(20, 60 * scale);
-    
     ctx.fillStyle = 'rgba(233,69,96,0.8)';
-    ctx.beginPath();
-    ctx.arc(screenX, screenY, iconSize, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#ffd700';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    
-    ctx.fillStyle = '#fff';
-    ctx.font = `bold ${iconSize}px sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.beginPath(); ctx.arc(screenX, screenY, iconSize, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = `bold ${iconSize}px sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('🔧', screenX, screenY + 2);
   }
   
+  // السباقات
   for (const r of WORLD.races) {
-    const dx = r.startX - player.x;
-    const dy = r.startY - player.y;
-    const cos = Math.cos(-player.angle);
-    const sin = Math.sin(-player.angle);
+    const dx = r.startX - player.x, dy = r.startY - player.y;
+    const cos = Math.cos(-player.angle), sin = Math.sin(-player.angle);
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
-    
     if (localY < 50 || localY > 1000) continue;
     if (Math.abs(localX) > 800) continue;
-    
     const scale = 300 / localY;
     const screenX = W / 2 + localX * scale;
     const screenY = horizon - 80 * scale;
     const iconSize = Math.max(20, 60 * scale);
-    
     ctx.fillStyle = 'rgba(0,255,136,0.8)';
-    ctx.beginPath();
-    ctx.arc(screenX, screenY, iconSize, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    
-    ctx.fillStyle = '#fff';
-    ctx.font = `bold ${iconSize}px sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.beginPath(); ctx.arc(screenX, screenY, iconSize, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = `bold ${iconSize}px sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('🏁', screenX, screenY + 2);
   }
   
-  // ═══ رسم الخصم في السباق ═══
+  // الخصم
   if (gameState.mode === 'race' && gameState.raceData) {
     const rd = gameState.raceData;
-    const dx = rd.opponentX - player.x;
-    const dy = rd.opponentY - player.y;
-    const cos = Math.cos(-player.angle);
-    const sin = Math.sin(-player.angle);
+    const dx = rd.opponentX - player.x, dy = rd.opponentY - player.y;
+    const cos = Math.cos(-player.angle), sin = Math.sin(-player.angle);
     const localX = dx * cos - dy * sin;
     const localY = dx * sin + dy * cos;
-    
     if (localY > 20 && localY < 800 && Math.abs(localX) < 400) {
       const scale = 250 / localY;
       const screenX = W / 2 + localX * scale;
       const screenY = horizon + (H - horizon) * (1 - scale) * 0.5;
-      const carW = 80 * scale;
-      const carH = 120 * scale;
-      
-      // سيارة الخصم
+      const carW = 80 * scale, carH = 120 * scale;
       ctx.fillStyle = '#3498db';
-      ctx.beginPath();
-      ctx.roundRect(screenX - carW/2, screenY - carH/2, carW, carH, 8);
-      ctx.fill();
+      ctx.beginPath(); ctx.roundRect(screenX - carW/2, screenY - carH/2, carW, carH, 8); ctx.fill();
       ctx.fillStyle = '#2c3e50';
-      ctx.beginPath();
-      ctx.roundRect(screenX - carW/2 + carW*0.15, screenY - carH/2 + carH*0.1, carW*0.7, carH*0.25, 4);
-      ctx.fill();
+      ctx.beginPath(); ctx.roundRect(screenX - carW/2 + carW*0.15, screenY - carH/2 + carH*0.1, carW*0.7, carH*0.25, 4); ctx.fill();
     }
   }
   
-  // ═══ رسم جسم السيارة من الداخل (Cockpit) ═══
-  // الزجاج الأمامي (إطار)
-  ctx.strokeStyle = '#1a1a1a';
-  ctx.lineWidth = 8;
-  ctx.beginPath();
-  ctx.moveTo(0, horizon + 50);
-  ctx.lineTo(W * 0.1, H * 0.75);
-  ctx.lineTo(W * 0.9, H * 0.75);
-  ctx.lineTo(W, horizon + 50);
-  ctx.stroke();
-  
-  // لوحة القيادة (أسفل الشاشة)
+  // لوحة القيادة
   const dashY = H * 0.72;
   const dashGrad = ctx.createLinearGradient(0, dashY, 0, H);
   dashGrad.addColorStop(0, '#2a2a3a');
   dashGrad.addColorStop(1, '#1a1a2a');
   ctx.fillStyle = dashGrad;
-  ctx.beginPath();
-  ctx.moveTo(0, dashY);
-  ctx.lineTo(W, dashY);
-  ctx.lineTo(W, H);
-  ctx.lineTo(0, H);
-  ctx.closePath();
-  ctx.fill();
+  ctx.fillRect(0, dashY, W, H - dashY);
+  ctx.strokeStyle = '#e94560'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, dashY); ctx.lineTo(W, dashY); ctx.stroke();
   
-  // حدود لوحة القيادة العلوية
-  ctx.strokeStyle = '#e94560';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(0, dashY);
-  ctx.lineTo(W, dashY);
-  ctx.stroke();
-  
-  // ═══ عجلة القيادة ═══
-  const wheelX = W * 0.5;
-  const wheelY = H * 0.88;
+  // عجلة القيادة
+  const wheelX = W * 0.5, wheelY = H * 0.88;
   const wheelR = Math.min(W, H) * 0.15;
-  
   ctx.save();
   ctx.translate(wheelX, wheelY);
   ctx.rotate(player.steerAngle);
-  
-  // حلقة العجلة
-  ctx.strokeStyle = '#0a0a0a';
-  ctx.lineWidth = wheelR * 0.3;
-  ctx.beginPath();
-  ctx.arc(0, 0, wheelR, 0, Math.PI * 2);
-  ctx.stroke();
-  
-  ctx.strokeStyle = '#2a2a2a';
-  ctx.lineWidth = wheelR * 0.2;
-  ctx.beginPath();
-  ctx.arc(0, 0, wheelR, 0, Math.PI * 2);
-  ctx.stroke();
-  
-  // أضلاع العجلة
-  ctx.strokeStyle = '#0a0a0a';
-  ctx.lineWidth = wheelR * 0.15;
+  ctx.strokeStyle = '#0a0a0a'; ctx.lineWidth = wheelR * 0.3;
+  ctx.beginPath(); ctx.arc(0, 0, wheelR, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = wheelR * 0.2;
+  ctx.beginPath(); ctx.arc(0, 0, wheelR, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#0a0a0a'; ctx.lineWidth = wheelR * 0.15;
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2 + Math.PI / 2;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(Math.cos(a) * wheelR, Math.sin(a) * wheelR);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * wheelR, Math.sin(a) * wheelR); ctx.stroke();
   }
-  
-  // مركز العجلة
   ctx.fillStyle = '#e94560';
-  ctx.beginPath();
-  ctx.arc(0, 0, wheelR * 0.2, 0, Math.PI * 2);
-  ctx.fill();
-  
+  ctx.beginPath(); ctx.arc(0, 0, wheelR * 0.2, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
   
-  // ═══ عداد السرعة الرقمي على لوحة القيادة ═══
-  const spdX = W * 0.8;
-  const spdY = dashY + 30;
+  // عداد السرعة
+  const spdX = W * 0.8, spdY = dashY + 30;
   ctx.fillStyle = '#0a0a15';
-  ctx.beginPath();
-  ctx.roundRect(spdX - 60, spdY - 5, 120, 50, 8);
-  ctx.fill();
-  ctx.strokeStyle = '#e94560';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  
-  ctx.fillStyle = '#e94560';
-  ctx.font = 'bold 28px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
+  ctx.beginPath(); ctx.roundRect(spdX - 60, spdY - 5, 120, 50, 8); ctx.fill();
+  ctx.strokeStyle = '#e94560'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#e94560'; ctx.font = 'bold 28px sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(Math.floor(Math.abs(player.speed) * 20), spdX, spdY + 15);
-  ctx.fillStyle = '#fff';
-  ctx.font = '10px sans-serif';
+  ctx.fillStyle = '#fff'; ctx.font = '10px sans-serif';
   ctx.fillText('KM/H', spdX, spdY + 38);
   
-  // ═══ مؤشر النيترو على لوحة القيادة ═══
+  // مؤشر النيترو
   if (upgrades.nitro.level > 0) {
-    const nX = W * 0.2;
-    const nY = dashY + 30;
+    const nX = W * 0.2, nY = dashY + 30;
     ctx.fillStyle = '#0a0a15';
-    ctx.beginPath();
-    ctx.roundRect(nX - 60, nY - 5, 120, 50, 8);
-    ctx.fill();
-    ctx.strokeStyle = '#00ffff';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    
+    ctx.beginPath(); ctx.roundRect(nX - 60, nY - 5, 120, 50, 8); ctx.fill();
+    ctx.strokeStyle = '#00ffff'; ctx.lineWidth = 2; ctx.stroke();
     const maxFuel = upgrades.nitro.level * 20;
     const pct = gameState.nitroFuel / maxFuel;
     ctx.fillStyle = gameState.nitroActive ? '#00ffff' : '#ffd700';
-    ctx.beginPath();
-    ctx.roundRect(nX - 50, nY + 5, 100 * pct, 15, 4);
-    ctx.fill();
-    
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 11px sans-serif';
+    ctx.beginPath(); ctx.roundRect(nX - 50, nY + 5, 100 * pct, 15, 4); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif';
     ctx.fillText('NITRO', nX, nY + 35);
   }
   
-  // ═══ مؤشر الكاميرا ═══
-  ctx.fillStyle = 'rgba(0,0,0,0.5)';
-  ctx.beginPath();
-  ctx.roundRect(W * 0.5 - 50, dashY - 20, 100, 30, 8);
-  ctx.fill();
-  ctx.fillStyle = '#ffd700';
-  ctx.font = 'bold 12px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('🚗 داخل السيارة', W * 0.5, dashY);
+  // طبقة الطقس
+  drawWeather();
 }
 
 // ═══════════════════════════════════════════════════════════
-// رسم الخريطة المصغرة
+// طقس
+// ═══════════════════════════════════════════════════════════
+function drawWeather() {
+  if (gameState.weather === 'rain') {
+    ctx.strokeStyle = 'rgba(150,200,255,0.5)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 100; i++) {
+      const x = (Math.random() * W + gameState.camera.x * 2) % W;
+      const y = (Math.random() * H + gameState.camera.y * 3) % H;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - 5, y + 15);
+      ctx.stroke();
+    }
+  } else if (gameState.weather === 'fog') {
+    ctx.fillStyle = 'rgba(200,200,220,0.25)';
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// الرسم - Chase (خلف السيارة)
+// ═══════════════════════════════════════════════════════════
+function drawChase() {
+  const cam = gameState.camera;
+  const isNight = gameState.timeOfDay < 6 || gameState.timeOfDay > 19;
+  
+  // خلفية (سماء)
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.4);
+  if (isNight) {
+    skyGrad.addColorStop(0, '#000010');
+    skyGrad.addColorStop(1, '#0a0a2e');
+  } else {
+    skyGrad.addColorStop(0, '#4a90e2');
+    skyGrad.addColorStop(1, '#87ceeb');
+  }
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, H * 0.4);
+  
+  // أرض
+  ctx.fillStyle = isNight ? '#0a1a0a' : '#1a3a1a';
+  ctx.fillRect(0, H * 0.4, W, H * 0.6);
+  
+  // نجوم في الليل
+  if (isNight) {
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    for (let i = 0; i < 40; i++) {
+      const sx = (i * 137.5) % W;
+      const sy = (i * 73.1) % (H * 0.35);
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+  }
+  
+  // الطريق (منظور خلف السيارة)
+  const vpX = W / 2;
+  const roadTop = W * 0.15;
+  const roadBottom = W * 0.9;
+  
+  ctx.fillStyle = isNight ? '#1a1a2e' : '#2c2c3e';
+  ctx.beginPath();
+  ctx.moveTo(vpX - roadTop/2, H * 0.4);
+  ctx.lineTo(vpX + roadTop/2, H * 0.4);
+  ctx.lineTo(W + roadBottom/2, H);
+  ctx.lineTo(-roadBottom/2, H);
+  ctx.closePath();
+  ctx.fill();
+  
+  // خطوط الطريق
+  const offset = (cam.y * 0.5) % 80;
+  ctx.fillStyle = '#ffd700';
+  for (let i = 0; i < 12; i++) {
+    const t = i / 12 + offset / 500;
+    if (t > 1) continue;
+    const y1 = H * 0.4 + (H * 0.6) * t;
+    const y2 = H * 0.4 + (H * 0.6) * (t + 0.05);
+    const w1 = roadTop + (roadBottom - roadTop) * t;
+    ctx.fillRect(vpX - w1/30, y1, w1/15, y2 - y1);
+  }
+  
+  // مبانٍ
+  for (const b of WORLD.buildings) {
+    const dx = b.x - player.x, dy = b.y - player.y;
+    const cos = Math.cos(-player.angle), sin = Math.sin(-player.angle);
+    const localX = dx * cos - dy * sin;
+    const localY = dx * sin + dy * cos;
+    if (localY < 50 || localY > 800) continue;
+    if (Math.abs(localX) > 600) continue;
+    const scale = 300 / localY;
+    const screenX = W / 2 + localX * scale;
+    const screenY = H * 0.4 - (b.height || 150) * scale * 0.5;
+    const screenW = b.w * scale * 0.5;
+    const screenH = (b.height || 150) * scale * 0.5 + (H * 0.6) * 0.3 * scale;
+    if (screenX + screenW < 0 || screenX - screenW > W) continue;
+    ctx.fillStyle = b.color;
+    ctx.fillRect(screenX - screenW/2, H * 0.4 - screenH, screenW, screenH);
+    if (b.windows) {
+      ctx.fillStyle = isNight ? '#ffff88' : '#ffd700';
+      const cols = Math.floor(screenW / 12), rows = Math.floor(screenH / 12);
+      for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+        if ((i + j) % 3 === 0) continue;
+        ctx.fillRect(screenX - screenW/2 + 5 + i * 12, H * 0.4 - screenH + 5 + j * 12, 6, 8);
+      }
+    }
+  }
+  
+  // اللاعب (سيارته من الخلف)
+  const carX = W * 0.5;
+  const carY = H * 0.72;
+  const carW = 90, carH = 140;
+  
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.fillRect(carX - carW/2 + 5, carY - carH/2 + 8, carW, carH);
+  
+  const grad = ctx.createLinearGradient(carX - carW/2, carY - carH/2, carX + carW/2, carY + carH/2);
+  grad.addColorStop(0, player.color);
+  grad.addColorStop(1, player.color2);
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.roundRect(carX - carW/2, carY - carH/2, carW, carH, 12); ctx.fill();
+  
+  // زجاج خلفي
+  ctx.fillStyle = '#2c3e50';
+  ctx.beginPath(); ctx.roundRect(carX - carW/2 + 15, carY - carH/2 + 15, carW - 30, 30, 5); ctx.fill();
+  
+  // عجلات
+  ctx.fillStyle = '#111';
+  ctx.fillRect(carX - carW/2 - 8, carY - carH/2 + 20, 10, 25);
+  ctx.fillRect(carX + carW/2 - 2, carY - carH/2 + 20, 10, 25);
+  ctx.fillRect(carX - carW/2 - 8, carY + carH/2 - 45, 10, 25);
+  ctx.fillRect(carX + carW/2 - 2, carY + carH/2 - 45, 10, 25);
+  
+  // أنوار خلفية
+  ctx.fillStyle = '#ff3333';
+  ctx.fillRect(carX - carW/2 + 10, carY + carH/2 - 5, 18, 8);
+  ctx.fillRect(carX + carW/2 - 28, carY + carH/2 - 5, 18, 8);
+  
+  // نيترو
+  if (gameState.nitroActive) {
+    ctx.fillStyle = '#00ffff';
+    ctx.beginPath();
+    ctx.moveTo(carX - carW/2 + 15, carY + carH/2);
+    ctx.lineTo(carX, carY + carH/2 + 30 + Math.random() * 20);
+    ctx.lineTo(carX + carW/2 - 15, carY + carH/2);
+    ctx.fill();
+  }
+  
+  // الخصم
+  if (gameState.mode === 'race' && gameState.raceData) {
+    const rd = gameState.raceData;
+    const dx = rd.opponentX - player.x, dy = rd.opponentY - player.y;
+    const cos = Math.cos(-player.angle), sin = Math.sin(-player.angle);
+    const localX = dx * cos - dy * sin;
+    const localY = dx * sin + dy * cos;
+    if (localY > 30 && localY < 600 && Math.abs(localX) < 300) {
+      const scale = 250 / localY;
+      const screenX = W / 2 + localX * scale;
+      const screenY = H * 0.4 + (H * 0.6) * (1 - scale) * 0.5;
+      const cW = 90 * scale, cH = 140 * scale;
+      ctx.fillStyle = '#3498db';
+      ctx.beginPath(); ctx.roundRect(screenX - cW/2, screenY - cH/2, cW, cH, 10); ctx.fill();
+      ctx.fillStyle = '#2980b9';
+      ctx.beginPath(); ctx.roundRect(screenX - cW/2 + 8, screenY - cH/2 + 8, cW - 16, cH*0.2, 4); ctx.fill();
+    }
+  }
+  
+  drawWeather();
+}
+
+// ═══════════════════════════════════════════════════════════
+// الخريطة المصغرة
 // ═══════════════════════════════════════════════════════════
 function drawMinimap() {
-  const size = 120;
+  const size = 110;
   const scale = size / Math.max(WORLD.width, WORLD.height);
-  
   mctx.fillStyle = '#0a0a15';
   mctx.fillRect(0, 0, size, size);
-  
   mctx.fillStyle = '#444';
-  for (const r of WORLD.roads) {
-    mctx.fillRect(r.x * scale, r.y * scale, r.w * scale, r.h * scale);
-  }
-  
+  for (const r of WORLD.roads) mctx.fillRect(r.x * scale, r.y * scale, r.w * scale, r.h * scale);
   mctx.fillStyle = '#555';
-  for (const b of WORLD.buildings) {
-    mctx.fillRect(b.x * scale, b.y * scale, b.w * scale, b.h * scale);
-  }
-  
+  for (const b of WORLD.buildings) mctx.fillRect(b.x * scale, b.y * scale, b.w * scale, b.h * scale);
   for (const w of WORLD.workshops) {
     mctx.fillStyle = '#e94560';
-    mctx.beginPath();
-    mctx.arc(w.x * scale, w.y * scale, 4, 0, Math.PI * 2);
-    mctx.fill();
+    mctx.beginPath(); mctx.arc(w.x * scale, w.y * scale, 3, 0, Math.PI * 2); mctx.fill();
   }
-  
   for (const r of WORLD.races) {
     mctx.fillStyle = '#00ff88';
-    mctx.beginPath();
-    mctx.arc(r.startX * scale, r.startY * scale, 3, 0, Math.PI * 2);
-    mctx.fill();
+    mctx.beginPath(); mctx.arc(r.startX * scale, r.startY * scale, 2, 0, Math.PI * 2); mctx.fill();
   }
-  
   mctx.fillStyle = '#ffd700';
-  mctx.beginPath();
-  mctx.arc(player.x * scale, player.y * scale, 3, 0, Math.PI * 2);
-  mctx.fill();
-  mctx.strokeStyle = '#fff';
-  mctx.lineWidth = 1;
-  mctx.stroke();
+  mctx.beginPath(); mctx.arc(player.x * scale, player.y * scale, 3, 0, Math.PI * 2); mctx.fill();
+  mctx.strokeStyle = '#fff'; mctx.lineWidth = 1; mctx.stroke();
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -1766,39 +1939,26 @@ function updatePrompt() {
     document.getElementById('prompt').classList.remove('show');
     return;
   }
-  
   const px = player.x, py = player.y;
   let msg = null;
-  
   for (const w of WORLD.workshops) {
-    if (Math.hypot(px - w.x, py - w.y) < w.r + 80) {
-      msg = 'اضغط E لدخول الورشة 🔧';
-      break;
-    }
+    if (Math.hypot(px - w.x, py - w.y) < w.r + 80) { msg = 'اضغط E لدخول الورشة 🔧'; break; }
   }
-  
-  if (!msg) {
-    for (const r of WORLD.races) {
-      if (Math.hypot(px - r.startX, py - r.startY) < 130) {
-        msg = `اضغط E لبدء ${r.name} 🏁`;
-        break;
-      }
-    }
+  if (!msg) for (const r of WORLD.races) {
+    if (Math.hypot(px - r.startX, py - r.startY) < 130) { msg = `اضغط E لبدء ${r.name} 🏁`; break; }
   }
-  
-  const prompt = document.getElementById('prompt');
-  if (msg) {
-    prompt.textContent = msg;
-    prompt.classList.add('show');
-  } else {
-    prompt.classList.remove('show');
-  }
+  const p = document.getElementById('prompt');
+  if (msg) { p.textContent = msg; p.classList.add('show'); }
+  else p.classList.remove('show');
 }
 
 // ═══════════════════════════════════════════════════════════
 // الحلقة الرئيسية
 // ═══════════════════════════════════════════════════════════
+let frameCount = 0;
 function loop() {
+  frameCount++;
+  
   if (gameState.worldStarted) {
     if (gameState.mode === 'world' || gameState.mode === 'race') {
       updatePhysics();
@@ -1806,14 +1966,17 @@ function loop() {
       updatePrompt();
     }
     
-    if (gameState.cameraMode === 'cockpit') {
-      drawCockpit();
-    } else {
-      drawTopdown();
-    }
+    if (gameState.cameraMode === 'cockpit') drawCockpit();
+    else if (gameState.cameraMode === 'chase') drawChase();
+    else drawTopdown();
     
     drawMinimap();
     updateHUD();
+    
+    if (frameCount % 30 === 0) {
+      updateMissions();
+      checkAchievements();
+    }
   } else {
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, H);
