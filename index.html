@@ -1,184 +1,542 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>محاكي التعديل والوزنيات المفتوحة 3D</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
-        body { overflow: hidden; background: #06080d; color: white; }
-        canvas#game-canvas { display: block; width: 100vw; height: 100vh; }
-
-        /* واجهة الورشة المتقدمة */
-        #ui-panel {
-            position: absolute; top: 12px; right: 12px;
-            background: rgba(10, 13, 20, 0.94); backdrop-filter: blur(14px);
-            padding: 14px; border-radius: 14px; border: 1px solid #2b3240;
-            width: 300px; z-index: 10; max-height: 90vh; overflow-y: auto;
-            box-shadow: 0 10px 35px rgba(0,0,0,0.8);
-        }
-        #toggle-ui {
-            position: absolute; top: 12px; right: 12px; z-index: 11;
-            background: #00d2ff; color: #000; border: none; padding: 10px 16px;
-            border-radius: 10px; font-weight: bold; cursor: pointer; display: none;
-        }
-        h2 { font-size: 15px; margin-bottom: 10px; color: #00d2ff; border-bottom: 1px solid #2b3240; padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
-        .close-btn { background: none; border: none; color: #ff4757; font-size: 18px; cursor: pointer; }
-
-        /* تبويبات الورشة */
-        .tabs { display: flex; gap: 4px; margin-bottom: 12px; }
-        .tab-btn {
-            flex: 1; background: #181d29; border: 1px solid #334155; color: #94a3b8;
-            padding: 6px 2px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold;
-        }
-        .tab-btn.active { background: #00d2ff; color: #000; border-color: #00d2ff; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-
-        .control-group { margin-bottom: 9px; }
-        label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; color: #cbd5e1; }
-        select, input[type="range"], input[type="color"], input[type="text"], button.action-btn {
-            width: 100%; background: #181d29; color: white; border: 1px solid #384152;
-            padding: 5px; border-radius: 6px; cursor: pointer; font-size: 12px;
-        }
-        input[type="text"] { cursor: text; user-select: text; font-family: monospace; color: #00ffcc; text-align: center; }
-        input[type="color"] { height: 28px; padding: 2px; }
-        button.action-btn { background: #00d2ff; color: #000; font-weight: bold; border: none; margin-top: 6px; padding: 7px; }
-        button.race-btn { background: #ff9f43; color: #000; }
-        button.secondary-btn { background: #2b3240; color: #fff; }
-
-        /* الخريطة المصغرة */
-        #minimap-container {
-            position: absolute; top: 12px; left: 12px;
-            width: 140px; height: 140px; border-radius: 50%;
-            border: 3px solid #00d2ff; overflow: hidden;
-            background: rgba(10, 14, 22, 0.85); z-index: 9;
-        }
-        #minimap { width: 100%; height: 100%; display: block; }
-
-        /* العداد العلوي */
-        #top-hud {
-            position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-            text-align: center; pointer-events: none; z-index: 9;
-            display: flex; flex-direction: column; align-items: center; gap: 5px;
-        }
-        .hud-pill {
-            font-size: 13px; color: #e2e8f0; background: rgba(10,13,20,0.85);
-            padding: 4px 14px; border-radius: 20px; border: 1px solid #334155;
-        }
-        #race-hud { display: none; border-color: #ff9f43; color: #ff9f43; font-weight: bold; }
-        #current-drift-box { opacity: 0; transition: 0.2s; }
-        #current-drift-box.active { opacity: 1; }
-        #drift-points { font-size: 32px; font-weight: 900; color: #ff9f43; text-shadow: 0 0 12px rgba(255,159,67,0.8); }
-        #drift-mult { font-size: 15px; font-weight: bold; color: #00ffcc; }
-
-        /* العدادات السفلية */
-        #dashboard {
-            position: absolute; bottom: 18px; right: 18px;
-            background: rgba(10, 13, 20, 0.9); border: 2px solid #00d2ff;
-            padding: 10px 16px; border-radius: 14px; text-align: center; min-width: 165px;
-        }
-        .dash-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-        #speed-val { font-size: 32px; font-weight: 900; color: #fff; line-height: 1; }
-        #gear-val { font-size: 22px; font-weight: bold; color: #ff9f43; background: #1a1f2b; padding: 2px 9px; border-radius: 6px; border: 1px solid #ff9f43; }
-        .bar-container { width: 100%; height: 6px; background: #222; border-radius: 4px; overflow: hidden; margin-top: 4px; }
-        #rpm-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #00d2ff, #ff9f43, #ff4757); }
-        #nos-bar { width: 100%; height: 100%; background: #00ffcc; }
-
-        /* أزرار الجوال */
-        #mobile-controls {
-            position: absolute; bottom: 18px; left: 18px; right: 200px;
-            display: flex; justify-content: space-between; pointer-events: none;
-        }
-        .btn-group { display: flex; gap: 8px; pointer-events: auto; align-items: flex-end; }
-        .ctrl-btn {
-            width: 54px; height: 54px; background: rgba(255,255,255,0.12);
-            border: 1px solid rgba(255,255,255,0.35); border-radius: 50%;
-            color: white; font-size: 12px; font-weight: bold;
-            display: flex; align-items: center; justify-content: center; touch-action: manipulation;
-        }
-        .ctrl-btn:active { background: rgba(0,210,255,0.6); }
-        #btn-nos { border-color: #00ffcc; color: #00ffcc; width: 46px; height: 46px; }
-        #btn-drift { border-color: #ff9f43; color: #ff9f43; width: 46px; height: 46px; }
-    </style>
-    <script src="https://cloudflare.com"></script>
+<meta charset="UTF-8">
+<title>🏎️ سباق وتعديل السيارات</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body {
+    background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    user-select: none;
+  }
+  h1 { color: #e94560; margin: 8px 0; font-size: 1.5rem; text-shadow: 0 0 10px #e94560; }
+  
+  .container {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 900px;
+  }
+  
+  canvas {
+    background: #2c2c3e;
+    border-radius: 12px;
+    box-shadow: 0 0 25px rgba(233,69,96,0.5);
+    border: 3px solid #e94560;
+  }
+  
+  .panel {
+    background: rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 15px;
+    width: 260px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  
+  .panel h2 {
+    color: #e94560;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(233,69,96,0.4);
+    padding-bottom: 6px;
+  }
+  
+  .stat {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0;
+    font-size: 0.9rem;
+  }
+  .stat span:last-child { color: #00ff88; font-weight: bold; }
+  
+  .upgrade {
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .upgrade .name { font-size: 0.85rem; margin-bottom: 5px; color: #ffd700; }
+  .upgrade .level { font-size: 0.75rem; color: #aaa; }
+  .upgrade button {
+    width: 100%;
+    margin-top: 6px;
+    padding: 6px;
+    border: none;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #e94560, #ff6b6b);
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: 0.2s;
+  }
+  .upgrade button:hover:not(:disabled) { transform: scale(1.03); box-shadow: 0 0 12px #e94560; }
+  .upgrade button:disabled { background: #444; cursor: not-allowed; color: #888; }
+  
+  .money { color: #ffd700; font-size: 1.2rem; text-align: center; margin: 10px 0; }
+  .money::before { content: "💰 "; }
+  
+  .btn-start {
+    width: 100%;
+    padding: 12px;
+    font-size: 1rem;
+    background: linear-gradient(90deg, #00b894, #00ff88);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.2s;
+  }
+  .btn-start:hover { transform: scale(1.05); box-shadow: 0 0 15px #00ff88; }
+  
+  .controls-hint {
+    font-size: 0.75rem;
+    color: #aaa;
+    text-align: center;
+    margin-top: 8px;
+  }
+  
+  #gameOverlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    border-radius: 12px;
+    font-size: 1.3rem;
+  }
+  #gameOverlay.show { display: flex; }
+  #gameOverlay button {
+    margin-top: 15px;
+    padding: 10px 25px;
+    background: #e94560;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  
+  .canvas-wrap { position: relative; }
+</style>
 </head>
 <body>
 
-    <div id="minimap-container"><canvas id="minimap" width="140" height="140"></canvas></div>
+<h1>🏎️ سباق وتعديل السيارات 🏁</h1>
 
-    <div id="top-hud">
-        <div class="hud-pill">النقاط: <span id="score-total-val" style="color:#fff;font-weight:bold;">0</span> | القوة الفعلية: <span id="real-hp-hud" style="color:#00ffcc;font-weight:bold;">800</span> HP</div>
-        <div class="hud-pill" id="race-hud">⏱️ <span id="race-time">0.0</span>s | نقطة: <span id="cp-count">0/8</span></div>
-        <div id="current-drift-box">
-            <div id="drift-points">0</div>
-            <div id="drift-mult">DRIFT x1</div>
-        </div>
+<div class="container">
+  <div class="canvas-wrap">
+    <canvas id="game" width="400" height="600"></canvas>
+    <div id="gameOverlay">
+      <div id="overlayText"></div>
+      <button onclick="startGame()">إعادة المحاولة 🔄</button>
     </div>
+  </div>
+  
+  <div class="panel">
+    <h2>📊 الإحصائيات</h2>
+    <div class="stat"><span>أعلى نقطة:</span><span id="highScore">0</span></div>
+    <div class="stat"><span>السرعة:</span><span id="curSpeed">0</span></div>
+    <div class="stat"><span>المسافة:</span><span id="curDist">0</span></div>
+    
+    <div class="money">الرصيد: <span id="moneyVal">0</span></div>
+    
+    <h2>🔧 ورشة التعديل</h2>
+    <div class="upgrade">
+      <div class="name">⚙️ المحرك (سرعة)</div>
+      <div class="level">المستوى: <span id="lvlEngine">1</span></div>
+      <button id="btnEngine" onclick="upgrade('engine')">ترقية - <span id="costEngine">50</span>💰</button>
+    </div>
+    <div class="upgrade">
+      <div class="name">🛑 الفرامل (تحكم)</div>
+      <div class="level">المستوى: <span id="lvlBrake">1</span></div>
+      <button id="btnBrake" onclick="upgrade('brake')">ترقية - <span id="costBrake">50</span>💰</button>
+    </div>
+    <div class="upgrade">
+      <div class="name">🛞 الإطارات (ثبات)</div>
+      <div class="level">المستوى: <span id="lvlTire">1</span></div>
+      <button id="btnTire" onclick="upgrade('tire')">ترقية - <span id="costTire">50</span>💰</button>
+    </div>
+    <div class="upgrade">
+      <div class="name">✨ النيترو (انطلاقة)</div>
+      <div class="level">المستوى: <span id="lvlNitro">0</span></div>
+      <button id="btnNitro" onclick="upgrade('nitro')">ترقية - <span id="costNitro">100</span>💰</button>
+    </div>
+    
+    <button class="btn-start" onclick="startGame()">🚀 ابدأ اللعب</button>
+    <div class="controls-hint">السهمين ← → للحركة<br>زر Space للنيترو (إن وجد)</div>
+  </div>
+</div>
 
-    <button id="toggle-ui" onclick="togglePanel(true)">⚙️ الورشة</button>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
 
-    <div id="ui-panel">
-        <h2>
-            <span>كراج التعديل المتقدم</span>
-            <button class="close-btn" onclick="togglePanel(false)">✖</button>
-        </h2>
+// حالة اللعبة
+let state = {
+  running: false,
+  money: 0,
+  highScore: 0,
+  score: 0,
+  distance: 0,
+  speed: 0,
+  carX: W/2,
+  carY: H - 100,
+  carW: 50,
+  carH: 80,
+  obstacles: [],
+  roadOffset: 0,
+  keys: {},
+  nitroActive: false,
+  nitroFuel: 0,
+  frame: 0
+};
 
-        <div class="tabs">
-            <button class="tab-btn active" onclick="openTab('tab-engine', this)">المكينة</button>
-            <button class="tab-btn" onclick="openTab('tab-tune', this)">الوزنية</button>
-            <button class="tab-btn" onclick="openTab('tab-visual', this)">الشكل</button>
-            <button class="tab-btn" onclick="openTab('tab-codes', this)">أكواد</button>
-        </div>
+// الإحصائيات والتعديلات
+let upgrades = {
+  engine: { level: 1, cost: 50 },
+  brake:  { level: 1, cost: 50 },
+  tire:   { level: 1, cost: 50 },
+  nitro:  { level: 0, cost: 100 }
+};
 
-        <!-- تبويب 1: المكينة والتيربو -->
-        <div id="tab-engine" class="tab-content active">
-            <div class="control-group">
-                <label><span>المركبة الأساسية:</span></label>
-                <select id="car-select">
-                    <option value="sport">1. سوبر كار (V10 Twin-Turbo)</option>
-                    <option value="muscle">2. سيارة عضلات (V8 Supercharged)</option>
-                    <option value="suv">3. جيب دفع رباعي (V8 4x4)</option>
-                </select>
-            </div>
-            <div class="control-group">
-                <label><span>نوع الشاحن (التيربو):</span></label>
-                <select id="turbo-stage">
-                    <option value="1.0">بدون تيربو (تنفس طبيعي)</option>
-                    <option value="1.25">تيربو ستريت (Stage 1 - +25%)</option>
-                    <option value="1.55" selected>توين تيربو (Stage 2 - +55%)</option>
-                    <option value="2.0">تيربو سباقات (Stage 3 - +100%)</option>
-                </select>
-            </div>
-            <div class="control-group">
-                <label><span>قوة البلوك الأساسية:</span> <span id="hp-val">600</span> HP</label>
-                <input type="range" id="engine-power" min="300" max="1200" step="50" value="600">
-            </div>
-            <div class="control-group">
-                <label><span>ناقل الحركة (القير):</span></label>
-                <select id="gear-mode">
-                    <option value="auto">أوتوماتيك (Auto)</option>
-                    <option value="manual">عادي - تعشيق (E / Q)</option>
-                </select>
-            </div>
-            <div class="control-group">
-                <label><span>نظام الدفع (Drivetrain):</span></label>
-                <select id="drive-type">
-                    <option value="rwd">دفع خلفي (RWD - للدرفت)</option>
-                    <option value="awd">دفع رباعي (AWD - للانطلاق)</option>
-                </select>
-            </div>
-        </div>
+// تحميل من الذاكرة
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('racingGameSave') || '{}');
+    if (saved.money !== undefined) state.money = saved.money;
+    if (saved.highScore !== undefined) state.highScore = saved.highScore;
+    if (saved.upgrades) upgrades = saved.upgrades;
+  } catch(e) {}
+  updateUI();
+}
 
-        <!-- تبويب 2: وزنية القيادة -->
-        <div id="tab-tune" class="tab-content">
-            <div class="control-group">
-                <label><span>وزنيات جاهزة سريعة:</span></label>
-                <select id="preset-select" onchange="applyPreset(this.value)">
-                    <option value="balanced">وزنية متوازنة (شارع)</option>
-                    <option value="drift">وزنية تفحيط ودرفت (زوايا حادة)</option>
-                    <option value="drag">وزنية دراق ريس (قومة صاروخية)</option>
-                    <option value="stanced">وزنية ترفيع / تهبيط استعراض</option>
-                </select>
-            </div>
-            <div class="control-group">
+function save() {
+  localStorage.setItem('racingGameSave', JSON.stringify({
+    money: state.money,
+    highScore: state.highScore,
+    upgrades
+  }));
+}
+
+function updateUI() {
+  document.getElementById('moneyVal').textContent = Math.floor(state.money);
+  document.getElementById('highScore').textContent = state.highScore;
+  document.getElementById('curSpeed').textContent = Math.floor(state.speed);
+  document.getElementById('curDist').textContent = Math.floor(state.distance);
+  
+  document.getElementById('lvlEngine').textContent = upgrades.engine.level;
+  document.getElementById('lvlBrake').textContent = upgrades.brake.level;
+  document.getElementById('lvlTire').textContent = upgrades.tire.level;
+  document.getElementById('lvlNitro').textContent = upgrades.nitro.level;
+  
+  document.getElementById('costEngine').textContent = upgrades.engine.cost;
+  document.getElementById('costBrake').textContent = upgrades.brake.cost;
+  document.getElementById('costTire').textContent = upgrades.tire.cost;
+  document.getElementById('costNitro').textContent = upgrades.nitro.cost;
+  
+  document.getElementById('btnEngine').disabled = state.money < upgrades.engine.cost;
+  document.getElementById('btnBrake').disabled = state.money < upgrades.brake.cost;
+  document.getElementById('btnTire').disabled = state.money < upgrades.tire.cost;
+  document.getElementById('btnNitro').disabled = state.money < upgrades.nitro.cost;
+}
+
+function upgrade(type) {
+  if (state.money < upgrades[type].cost) return;
+  state.money -= upgrades[type].cost;
+  upgrades[type].level++;
+  upgrades[type].cost = Math.floor(upgrades[type].cost * 1.6);
+  save();
+  updateUI();
+}
+
+// إعدادات المفاتيح
+document.addEventListener('keydown', e => {
+  state.keys[e.key] = true;
+  if (e.key === ' ') e.preventDefault();
+});
+document.addEventListener('keyup', e => state.keys[e.key] = false);
+
+// بدء اللعبة
+function startGame() {
+  state.running = true;
+  state.score = 0;
+  state.distance = 0;
+  state.speed = 5;
+  state.carX = W/2;
+  state.obstacles = [];
+  state.frame = 0;
+  state.nitroActive = false;
+  state.nitroFuel = upgrades.nitro.level * 20;
+  document.getElementById('gameOverlay').classList.remove('show');
+  updateUI();
+}
+
+function endGame() {
+  state.running = false;
+  const earned = Math.floor(state.distance / 10);
+  state.money += earned;
+  if (state.distance > state.highScore) state.highScore = Math.floor(state.distance);
+  save();
+  updateUI();
+  document.getElementById('overlayText').innerHTML =
+    `💥 تحطمت!<br>المسافة: ${Math.floor(state.distance)}م<br>ربحت: ${earned}💰`;
+  document.getElementById('gameOverlay').classList.add('show');
+}
+
+// رسم السيارة
+function drawCar(x, y, w, h) {
+  // جسم السيارة
+  const grad = ctx.createLinearGradient(x, y, x+w, y+h);
+  grad.addColorStop(0, '#e94560');
+  grad.addColorStop(1, '#ff6b6b');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 8);
+  ctx.fill();
+  
+  // زجاج أمامي
+  ctx.fillStyle = '#4ecdc4';
+  ctx.beginPath();
+  ctx.roundRect(x+8, y+10, w-16, 20, 5);
+  ctx.fill();
+  
+  // زجاج خلفي
+  ctx.fillStyle = '#2c3e50';
+  ctx.beginPath();
+  ctx.roundRect(x+10, y+h-30, w-20, 15, 4);
+  ctx.fill();
+  
+  // عجلات
+  ctx.fillStyle = '#111';
+  ctx.fillRect(x-5, y+12, 8, 18);
+  ctx.fillRect(x+w-3, y+12, 8, 18);
+  ctx.fillRect(x-5, y+h-30, 8, 18);
+  ctx.fillRect(x+w-3, y+h-30, 8, 18);
+  
+  // إضاءة أمامية
+  ctx.fillStyle = '#ffff88';
+  ctx.fillRect(x+5, y-3, 10, 5);
+  ctx.fillRect(x+w-15, y-3, 10, 5);
+  
+  // نيترو مشتعل
+  if (state.nitroActive) {
+    ctx.fillStyle = '#00ffff';
+    ctx.beginPath();
+    ctx.moveTo(x+10, y+h);
+    ctx.lineTo(x+w/2, y+h + 25 + Math.random()*10);
+    ctx.lineTo(x+w-10, y+h);
+    ctx.fill();
+  }
+}
+
+// رسم العوائق
+function drawObstacle(o) {
+  const grad = ctx.createLinearGradient(o.x, o.y, o.x+o.w, o.y+o.h);
+  grad.addColorStop(0, o.color1 || '#2c3e50');
+  grad.addColorStop(1, o.color2 || '#34495e');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.roundRect(o.x, o.y, o.w, o.h, 6);
+  ctx.fill();
+  
+  // تفاصيل
+  ctx.fillStyle = 'rgba(255,255,255,0.2)';
+  ctx.fillRect(o.x+5, o.y+5, o.w-10, 3);
+  
+  if (o.type === 'barrier') {
+    ctx.fillStyle = '#ffd700';
+    ctx.fillRect(o.x, o.y + o.h/2 - 3, o.w, 6);
+  }
+}
+
+// تحديث
+function update() {
+  if (!state.running) return;
+  
+  state.frame++;
+  const speedFactor = 1 + (upgrades.engine.level - 1) * 0.15;
+  const brakeFactor = 0.8 + upgrades.brake.level * 0.15;
+  const tireFactor = 0.7 + upgrades.tire.level * 0.2;
+  
+  // زيادة السرعة تدريجياً
+  state.speed += 0.01 * speedFactor;
+  const maxSpeed = 15 * speedFactor;
+  if (state.speed > maxSpeed) state.speed = maxSpeed;
+  
+  // النيترو
+  if (state.keys[' '] && state.nitroFuel > 0 && upgrades.nitro.level > 0) {
+    state.nitroActive = true;
+    state.nitroFuel -= 0.5;
+  } else {
+    state.nitroActive = false;
+  }
+  
+  const totalSpeed = state.speed * (state.nitroActive ? 1.8 : 1);
+  state.distance += totalSpeed * 0.3;
+  state.roadOffset = (state.roadOffset + totalSpeed) % 80;
+  
+  // حركة السيارة
+  const moveSpeed = 6 * brakeFactor * (state.nitroActive ? 1.3 : 1);
+  if (state.keys['ArrowLeft'] || state.keys['a']) state.carX -= moveSpeed;
+  if (state.keys['ArrowRight'] || state.keys['d']) state.carX += moveSpeed;
+  
+  // حدود الطريق
+  state.carX = Math.max(30, Math.min(W - state.carW - 30, state.carX));
+  
+  // توليد عوائق
+  if (state.frame % Math.max(30, Math.floor(90 / speedFactor)) === 0) {
+    const lane = Math.random() * (W - 120) + 60;
+    const types = ['car', 'barrier', 'cone'];
+    const type = types[Math.floor(Math.random() * types.length)];
+    state.obstacles.push({
+      x: lane,
+      y: -80,
+      w: type === 'cone' ? 25 : 55,
+      h: type === 'cone' ? 30 : 70,
+      type,
+      color1: type === 'car' ? '#3498db' : '#7f8c8d',
+      color2: type === 'car' ? '#2980b9' : '#95a5a6'
+    });
+  }
+  
+  // تحديث العوائق
+  for (let i = state.obstacles.length - 1; i >= 0; i--) {
+    const o = state.obstacles[i];
+    o.y += totalSpeed * 1.2;
+    
+    // تصادم
+    if (state.carX + 5 < o.x + o.w - 5 &&
+        state.carX + state.carW - 5 > o.x + 5 &&
+        state.carY + 5 < o.y + o.h - 5 &&
+        state.carY + state.carH - 5 > o.y + 5) {
+      // تقليل الأضرار حسب الإطارات
+      if (Math.random() < 0.3 * tireFactor) {
+        // نجاة
+        state.obstacles.splice(i, 1);
+        continue;
+      }
+      endGame();
+      return;
+    }
+    
+    if (o.y > H + 100) state.obstacles.splice(i, 1);
+  }
+  
+  updateUI();
+}
+
+// رسم
+function draw() {
+  // خلفية
+  ctx.fillStyle = '#1a1a2e';
+  ctx.fillRect(0, 0, W, H);
+  
+  // الطريق
+  ctx.fillStyle = '#2c2c3e';
+  ctx.fillRect(40, 0, W - 80, H);
+  
+  // حواف الطريق
+  ctx.fillStyle = '#e94560';
+  ctx.fillRect(35, 0, 5, H);
+  ctx.fillRect(W - 40, 0, 5, H);
+  
+  // خطوط الطريق
+  ctx.fillStyle = '#ffd700';
+  for (let y = -80 + state.roadOffset; y < H; y += 80) {
+    ctx.fillRect(W/2 - 3, y, 6, 40);
+  }
+  
+  // حواف الطريق المتقطعة
+  ctx.fillStyle = '#fff';
+  for (let y = -80 + state.roadOffset; y < H; y += 80) {
+    ctx.fillRect(45, y, 4, 30);
+    ctx.fillRect(W - 49, y, 4, 30);
+  }
+  
+  // العوائق
+  state.obstacles.forEach(drawObstacle);
+  
+  // السيارة
+  if (state.running) {
+    drawCar(state.carX, state.carY, state.carW, state.carH);
+  }
+  
+  // مؤشر النيترو
+  if (upgrades.nitro.level > 0 && state.running) {
+    const maxFuel = upgrades.nitro.level * 20;
+    const pct = state.nitroFuel / maxFuel;
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillRect(50, H - 25, 150, 12);
+    ctx.fillStyle = '#00ffff';
+    ctx.fillRect(50, H - 25, 150 * pct, 12);
+    ctx.fillStyle = '#fff';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('NITRO', 55, H - 15);
+  }
+  
+  // عداد السرعة
+  if (state.running) {
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(W - 100, 10, 90, 50);
+    ctx.fillStyle = '#e94560';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(Math.floor(state.speed * 20), W - 55, 45);
+    ctx.fillStyle = '#fff';
+    ctx.font = '10px sans-serif';
+    ctx.fillText('KM/H', W - 55, 57);
+  }
+  
+  // المسافة
+  if (state.running) {
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(10, 10, 90, 30);
+    ctx.fillStyle = '#ffd700';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(Math.floor(state.distance) + 'م', 55, 30);
+  }
+}
+
+// حلقة اللعبة
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// Polyfill لـ roundRect
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+    this.beginPath();
+    this.moveTo(x + r, y);
+    this.arcTo(x + w, y, x + w, y + h, r);
+    this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r);
+    this.arcTo(x, y, x + w, y, r);
+    this.closePath();
+    return this;
+  };
+}
+
+load();
+loop();
+</script>
+</body>
+</html>
